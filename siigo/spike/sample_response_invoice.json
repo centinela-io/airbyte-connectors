@@ -1,0 +1,614 @@
+{
+  "pagination": {
+    "page": 1,
+    "page_size": 10,
+    "total_results": 169
+  },
+  "results": [
+    {
+      "id": "6a5c02f9-b372-481b-b888-39802dfc7a1c",
+      "document": {
+        "id": 28055
+      },
+      "prefix": "ALSS",
+      "number": 2293,
+      "name": "FV-20-2293",
+      "date": "2025-10-21",
+      "customer": {
+        "id": "4a57f86e-c3ad-4fbd-9a91-a0b31cffc411",
+        "identification": "800091549",
+        "branch_office": 0
+      },
+      "cost_center": 800,
+      "seller": 821,
+      "total": 399840,
+      "balance": 399840,
+      "observations": "Reservation 8575431382471",
+      "items": [
+        {
+          "id": "787f2ab6-fa1d-42cb-9af4-054ce678a75a",
+          "code": "127",
+          "quantity": 1,
+          "price": 336000,
+          "description": "Alojamiento Api - GV-0985 Oscar Guatama",
+          "taxes": [
+            {
+              "id": 19818,
+              "name": "Iva 19% servicios (mandante)",
+              "type": "IVA",
+              "percentage": 19,
+              "value": 63840
+            }
+          ],
+          "total": 399840
+        }
+      ],
+      "payments": [
+        {
+          "id": 8416,
+          "name": "Cuenta por cobrar Api",
+          "value": 399840,
+          "due_date": "2025-10-20"
+        }
+      ],
+      "stamp": {
+        "status": "Accepted",
+        "cufe": "550383c9b1655014ecbeab65e69d85517e29e0efa0b1a2e1055b866a8505a52d493703d789038189022bc6aa2b002621"
+      },
+      "mail": {
+        "status": "sent",
+        "observations": "The invoice was sent to your customer successfully"
+      },
+      "metadata": {
+        "created": "2025-10-20T04:21:59",
+        "last_updated": "2025-10-21T00:01:40.78"
+      },
+      "public_url": "https://documentview.siigo.com/document?data=JOf%2fl4ae%2bbcWJncS22lPg1e2LFEn1CuoBMqV83CbdcvLHdUplhBL6f4X0hPtGklI"
+    },
+    {
+      "id": "b797dfce-375b-44e1-b8ac-5fe0088e2ea2",
+      "document": {
+        "id": 28055
+      },
+      "prefix": "ALSS",
+      "number": 2291,
+      "name": "FV-20-2291",
+      "date": "2025-10-21",
+      "customer": {
+        "id": "d8fba403-4810-4f1e-bc8f-9e4f611d35cb",
+        "identification": "900541023",
+        "branch_office": 0
+      },
+      "cost_center": 800,
+      "seller": 821,
+      "total": 399840,
+      "balance": 0,
+      "observations": "Reservation 9522917259514",
+      "items": [
+        {
+          "id": "787f2ab6-fa1d-42cb-9af4-054ce678a75a",
+          "code": "127",
+          "quantity": 1,
+          "price": 336000,
+          "description": "Alojamiento Api",
+          "taxes": [
+            {
+              "id": 19082,
+              "name": "Iva 19% servicios API",
+              "type": "IVA",
+              "percentage": 19,
+              "value": 63840
+            }
+          ],
+          "total": 399840
+        }
+      ],
+      "payments": [
+        {
+          "id": 9233,
+          "name": "Ingresos de Operación Seissta LL",
+          "value": 399840
+        }
+      ],
+      "stamp": {
+        "status": "Accepted",
+        "cufe": "d07a4033c4018f6f6e9025da6c0e93311777d8bb4df8aa7392a2612e0d93bfee3e4a9bee60a23d8b00944cf5481d1c62"
+      },
+      "mail": {
+        "status": "sent",
+        "observations": "The invoice was sent to your customer successfully"
+      },
+      "metadata": {
+        "created": "2025-10-20T03:56:27",
+        "last_updated": "2025-10-21T00:13:53.083"
+      },
+      "public_url": "https://documentview.siigo.com/document?data=OpsUGgrXCHKXuBT8iEBKE6wc7alT1oegJfQAOH3Wok6CfNZXoaN%2bjralFK64O0%2bu"
+    },
+    {
+      "id": "1d1b580d-84f8-4ad4-abe9-7405c4cd65a6",
+      "document": {
+        "id": 28055
+      },
+      "prefix": "ALSS",
+      "number": 2290,
+      "name": "FV-20-2290",
+      "date": "2025-10-21",
+      "customer": {
+        "id": "420b98e8-0f8c-4fb4-bccb-53861f57a1ff",
+        "identification": "KPPR78446",
+        "branch_office": 0
+      },
+      "cost_center": 800,
+      "seller": 821,
+      "total": 2944057.57,
+      "balance": 0,
+      "observations": "Reservation 2491845409484",
+      "items": [
+        {
+          "id": "ee006c80-6ba9-4978-b313-dc137c60a413",
+          "code": "129",
+          "quantity": 1,
+          "price": 2944057.57,
+          "description": "Alojamiento Extranjero",
+          "total": 2944057.57
+        }
+      ],
+      "payments": [
+        {
+          "id": 9233,
+          "name": "Ingresos de Operación Seissta LL",
+          "value": 2944057.57
+        }
+      ],
+      "stamp": {
+        "status": "Accepted",
+        "cufe": "b7ec1b07544116df8cb849c729ddc862b83952bd243e77d8a9338d8b2be01233ec66479662c9fdc386926bd47502d93e"
+      },
+      "mail": {
+        "status": "sent",
+        "observations": "The invoice was sent to your customer successfully"
+      },
+      "metadata": {
+        "created": "2025-10-20T03:48:14",
+        "last_updated": "2025-10-21T00:48:49.047"
+      },
+      "public_url": "https://documentview.siigo.com/document?data=tQv5lJQGorp%2fHERbg1IKDF%2fPN6wfPU0H8aKNv99veThgAsQuRr9EgUY1qaMbjegN"
+    },
+    {
+      "id": "7ec58a32-432a-47ee-b0d0-df2a6ecb676b",
+      "document": {
+        "id": 28055
+      },
+      "prefix": "ALSS",
+      "number": 2288,
+      "name": "FV-20-2288",
+      "date": "2025-10-20",
+      "customer": {
+        "id": "125775dc-40a7-4139-8c85-29243a10c4ee",
+        "identification": "A75073203",
+        "branch_office": 0
+      },
+      "cost_center": 800,
+      "seller": 821,
+      "total": 1268484.77,
+      "balance": 0,
+      "observations": "Reservation 9656641098876",
+      "items": [
+        {
+          "id": "ee006c80-6ba9-4978-b313-dc137c60a413",
+          "code": "129",
+          "quantity": 1,
+          "price": 1116159.97,
+          "description": "Alojamiento Extranjero",
+          "total": 1116159.97
+        },
+        {
+          "id": "61a628ae-a65a-4ed4-8f8a-9c213445bc93",
+          "code": "126",
+          "quantity": 1,
+          "price": 128004.03,
+          "description": "Mini bar Api",
+          "taxes": [
+            {
+              "id": 19818,
+              "name": "Iva 19% servicios (mandante)",
+              "type": "IVA",
+              "percentage": 19,
+              "value": 24320.77
+            }
+          ],
+          "total": 152324.8
+        }
+      ],
+      "payments": [
+        {
+          "id": 9233,
+          "name": "Ingresos de Operación Seissta LL",
+          "value": 1268484.77
+        }
+      ],
+      "stamp": {
+        "status": "Accepted",
+        "cufe": "76c607588008d487d71a8eb6f123602842aa264c7daf9cd5c250445773de55afacdd148deaffa09490d1133ad9556768"
+      },
+      "mail": {
+        "status": "not_sent",
+        "observations": "The invoice has not been sent by mail"
+      },
+      "metadata": {
+        "created": "2025-10-20T03:27:45",
+        "last_updated": "2025-10-20T21:24:58.463"
+      },
+      "public_url": "https://documentview.siigo.com/document?data=g4Xy8VQGitQ6xnbhtGrJ%2b9FhhqnqfJHTtkjoP5NyYEVinRmVVIOj931dq%2fnL%2bLM9"
+    },
+    {
+      "id": "2dd02310-a3b7-47d3-b5d2-40d0285621c8",
+      "document": {
+        "id": 28055
+      },
+      "prefix": "ALSS",
+      "number": 2287,
+      "name": "FV-20-2287",
+      "date": "2025-10-20",
+      "customer": {
+        "id": "f0b18f59-44e0-47b0-b197-07ffec7330c0",
+        "identification": "35424166",
+        "branch_office": 0
+      },
+      "cost_center": 800,
+      "seller": 821,
+      "total": 1610796.67,
+      "balance": 0,
+      "observations": "Reservation 7279944063429",
+      "items": [
+        {
+          "id": "ee006c80-6ba9-4978-b313-dc137c60a413",
+          "code": "129",
+          "quantity": 1,
+          "price": 1610796.67,
+          "description": "Alojamiento Extranjero",
+          "total": 1610796.67
+        }
+      ],
+      "payments": [
+        {
+          "id": 9233,
+          "name": "Ingresos de Operación Seissta LL",
+          "value": 1610796.67
+        }
+      ],
+      "stamp": {
+        "status": "Accepted",
+        "cufe": "279d2a6faa3ca147362891aec390a240911603cfabeca2e8db9438c567909327ef3a4c9471195aa515b48f2a05fb3a78"
+      },
+      "mail": {
+        "status": "not_sent",
+        "observations": "The invoice has not been sent by mail"
+      },
+      "metadata": {
+        "created": "2025-10-19T03:11:43",
+        "last_updated": "2025-10-20T21:19:24.98"
+      },
+      "public_url": "https://documentview.siigo.com/document?data=BJPt4INd%2f%2b5UToh7Z6PWVCI5%2baA%2fI0yjNFsxNyAuGlacUh%2f%2fPtYI9ll5qGXSpPo4"
+    },
+    {
+      "id": "b31b8579-e025-4677-9785-ff8c45d3c4d9",
+      "document": {
+        "id": 28055
+      },
+      "prefix": "ALSS",
+      "number": 2286,
+      "name": "FV-20-2286",
+      "date": "2025-10-20",
+      "customer": {
+        "id": "d83c0c36-d8ce-4e51-b968-5b2498347102",
+        "identification": "36379196",
+        "branch_office": 0
+      },
+      "cost_center": 800,
+      "seller": 821,
+      "total": 1610796.67,
+      "balance": 0,
+      "observations": "Reservation 5262422547837",
+      "items": [
+        {
+          "id": "ee006c80-6ba9-4978-b313-dc137c60a413",
+          "code": "129",
+          "quantity": 1,
+          "price": 1610796.67,
+          "description": "Alojamiento Extranjero",
+          "total": 1610796.67
+        }
+      ],
+      "payments": [
+        {
+          "id": 9233,
+          "name": "Ingresos de Operación Seissta LL",
+          "value": 1610796.67
+        }
+      ],
+      "stamp": {
+        "status": "Accepted",
+        "cufe": "180dfc010a4d949544719107f1ba3d473fffc5a51188592418bf5b717ef500c47d3d80fca444f0fd948b8cf2e8ebbdde"
+      },
+      "mail": {
+        "status": "not_sent",
+        "observations": "The invoice has not been sent by mail"
+      },
+      "metadata": {
+        "created": "2025-10-19T03:05:59",
+        "last_updated": "2025-10-20T21:13:22.473"
+      },
+      "public_url": "https://documentview.siigo.com/document?data=kxLq%2fmqFcQfHvUHevildnW8UX960ynz1pJiLNXaw%2borxi7ORmjRjMUVJUC2LnQSC"
+    },
+    {
+      "id": "bd224731-421a-44f3-8dad-edb911632d59",
+      "document": {
+        "id": 28055
+      },
+      "prefix": "ALSS",
+      "number": 2285,
+      "name": "FV-20-2285",
+      "date": "2025-10-19",
+      "customer": {
+        "id": "1a325b04-38e7-45d4-979c-6dcfc3a42ac9",
+        "identification": "1088352713",
+        "branch_office": 0
+      },
+      "cost_center": 800,
+      "seller": 821,
+      "total": 471292.93,
+      "balance": 0,
+      "observations": "Reservation 1388499110499",
+      "items": [
+        {
+          "id": "787f2ab6-fa1d-42cb-9af4-054ce678a75a",
+          "code": "127",
+          "quantity": 1,
+          "price": 396044.48,
+          "description": "Alojamiento Api",
+          "taxes": [
+            {
+              "id": 19818,
+              "name": "Iva 19% servicios (mandante)",
+              "type": "IVA",
+              "percentage": 19,
+              "value": 75248.45
+            }
+          ],
+          "total": 471292.93
+        }
+      ],
+      "payments": [
+        {
+          "id": 9233,
+          "name": "Ingresos de Operación Seissta LL",
+          "value": 471292.93
+        }
+      ],
+      "stamp": {
+        "status": "Accepted",
+        "cufe": "08c4609b01a38d47188dcb5c8a676495b0ca214c2304e6cc7537648881c60dc1460fa60c4b2c7264c160988e2379c1ff"
+      },
+      "mail": {
+        "status": "sent",
+        "observations": "The invoice was sent to your customer successfully"
+      },
+      "metadata": {
+        "created": "2025-10-19T02:53:37",
+        "last_updated": "2025-10-19T10:35:39.737"
+      },
+      "public_url": "https://documentview.siigo.com/document?data=6c925APW95SqjXyaRMRS7eDgxJotWIb8c8g8x7P%2bj5NOpAGeok16SUhzKi%2bpq%2fIF"
+    },
+    {
+      "id": "aa429471-883e-4edf-84ee-763b3157fe65",
+      "document": {
+        "id": 28055
+      },
+      "prefix": "ALSS",
+      "number": 2284,
+      "name": "FV-20-2284",
+      "date": "2025-10-19",
+      "customer": {
+        "id": "dcbc142c-e2ee-499a-8690-9dc9d8186137",
+        "identification": "A05843675",
+        "branch_office": 0
+      },
+      "cost_center": 800,
+      "seller": 821,
+      "total": 587326.34,
+      "balance": 0,
+      "observations": "Reservation 2049229210480",
+      "items": [
+        {
+          "id": "ee006c80-6ba9-4978-b313-dc137c60a413",
+          "code": "129",
+          "quantity": 1,
+          "price": 572093.86,
+          "description": "Alojamiento Extranjero",
+          "total": 572093.86
+        },
+        {
+          "id": "61a628ae-a65a-4ed4-8f8a-9c213445bc93",
+          "code": "126",
+          "quantity": 1,
+          "price": 12800.4,
+          "description": "Mini bar Api",
+          "taxes": [
+            {
+              "id": 19818,
+              "name": "Iva 19% servicios (mandante)",
+              "type": "IVA",
+              "percentage": 19,
+              "value": 2432.08
+            }
+          ],
+          "total": 15232.48
+        }
+      ],
+      "payments": [
+        {
+          "id": 9233,
+          "name": "Ingresos de Operación Seissta LL",
+          "value": 587326.34
+        }
+      ],
+      "stamp": {
+        "status": "Accepted",
+        "cufe": "8782581ac56b007c74db4be96e2c24b8ede3f7b6be565370bb988a78db69ca0eb1971b2bd24533539874deb7f8360991"
+      },
+      "mail": {
+        "status": "sent",
+        "observations": "The invoice was sent to your customer successfully"
+      },
+      "metadata": {
+        "created": "2025-10-19T02:40:22",
+        "last_updated": "2025-10-19T11:38:39.503"
+      },
+      "public_url": "https://documentview.siigo.com/document?data=J7AkxcjB2gpoNEL3V8PORh209NZh9dWIbUBdd3qdiLDj5j%2bSPq8Nawst8XlwUVgW"
+    },
+    {
+      "id": "87451aaa-01eb-4643-9eb9-166ed27c9b78",
+      "document": {
+        "id": 28055
+      },
+      "prefix": "ALSS",
+      "number": 2283,
+      "name": "FV-20-2283",
+      "date": "2025-10-19",
+      "customer": {
+        "id": "971b855f-27c9-48b7-a17e-d7484880540d",
+        "identification": "1128266594",
+        "branch_office": 0
+      },
+      "cost_center": 800,
+      "seller": 821,
+      "total": 599538.98,
+      "balance": 0,
+      "observations": "Reservation 6402160292674",
+      "items": [
+        {
+          "id": "787f2ab6-fa1d-42cb-9af4-054ce678a75a",
+          "code": "127",
+          "quantity": 1,
+          "price": 503814.27,
+          "description": "Alojamiento Api",
+          "taxes": [
+            {
+              "id": 19818,
+              "name": "Iva 19% servicios (mandante)",
+              "type": "IVA",
+              "percentage": 19,
+              "value": 95724.71
+            }
+          ],
+          "total": 599538.98
+        }
+      ],
+      "payments": [
+        {
+          "id": 9233,
+          "name": "Ingresos de Operación Seissta LL",
+          "value": 599538.98
+        }
+      ],
+      "stamp": {
+        "status": "Accepted",
+        "cufe": "edf6b99641a006bfa18cd496faeac42c6ebbcc57f5248eb179b7a5e88a73ca82adf33912b39918058eef1f1e5c6558f5"
+      },
+      "mail": {
+        "status": "sent",
+        "observations": "The invoice was sent to your customer successfully"
+      },
+      "metadata": {
+        "created": "2025-10-19T02:31:43",
+        "last_updated": "2025-10-19T10:21:33.257"
+      },
+      "public_url": "https://documentview.siigo.com/document?data=3mFZnfW1JpSDLJOvKzKL4BkdanRGwp9qFizD9NqhM3bqttT2Iv2QDFqQoq3sg2mM"
+    },
+    {
+      "id": "5fca3f2d-b65e-4141-84e4-03076e05d488",
+      "document": {
+        "id": 28055
+      },
+      "prefix": "ALSS",
+      "number": 2282,
+      "name": "FV-20-2282",
+      "date": "2025-10-19",
+      "customer": {
+        "id": "1171f0ae-15ce-4231-bff6-e173d30eb126",
+        "identification": "901572315",
+        "branch_office": 0
+      },
+      "cost_center": 800,
+      "seller": 821,
+      "total": 1814541.08,
+      "balance": 0,
+      "observations": "Reservation 5069324676102",
+      "items": [
+        {
+          "id": "787f2ab6-fa1d-42cb-9af4-054ce678a75a",
+          "code": "127",
+          "quantity": 1,
+          "price": 1513984.11,
+          "description": "Alojamiento Api",
+          "taxes": [
+            {
+              "id": 19818,
+              "name": "Iva 19% servicios (mandante)",
+              "type": "IVA",
+              "percentage": 19,
+              "value": 287656.98
+            }
+          ],
+          "total": 1801641.09
+        },
+        {
+          "id": "61a628ae-a65a-4ed4-8f8a-9c213445bc93",
+          "code": "126",
+          "quantity": 1,
+          "price": 10840.33,
+          "description": "Mini bar Api",
+          "taxes": [
+            {
+              "id": 19818,
+              "name": "Iva 19% servicios (mandante)",
+              "type": "IVA",
+              "percentage": 19,
+              "value": 2059.66
+            }
+          ],
+          "total": 12899.99
+        }
+      ],
+      "payments": [
+        {
+          "id": 9233,
+          "name": "Ingresos de Operación Seissta LL",
+          "value": 1814541.08
+        }
+      ],
+      "stamp": {
+        "status": "Accepted",
+        "cufe": "805e7e7aa20c126918b9830343b367c7d710f0223c35aece42ae2d8ea24352b1cceba3e36064a0fc36de6ac46a04481c"
+      },
+      "mail": {
+        "status": "sent",
+        "observations": "The invoice was sent to your customer successfully"
+      },
+      "metadata": {
+        "created": "2025-10-19T02:22:04",
+        "last_updated": "2025-10-19T11:34:40.16"
+      },
+      "public_url": "https://documentview.siigo.com/document?data=rsUgaw6vmOnqXvUjBVMJkI%2fEi%2fdcG7qo6FQsm32KWtT8CtxEN7R32BF9t0faPWTl"
+    }
+  ],
+  "_links": {
+    "self": {
+      "href": "https://api.siigo.com/v1/invoices?page_size=10&updated_start=2025-10-01&page=1"
+    },
+    "next": {
+      "href": "https://api.siigo.com/v1/invoices?page_size=10&updated_start=2025-10-01&page=2"
+    }
+  }
+}

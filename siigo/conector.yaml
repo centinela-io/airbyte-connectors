@@ -1,0 +1,4148 @@
+version: 7.3.6
+
+type: DeclarativeSource
+
+check:
+  type: CheckStream
+  stream_names:
+    - customers
+    - quotations
+    - products
+    - credit-notes
+    - vouchers
+    - payment-receipts
+    - journals
+    - taxes
+    - price-lists
+    - warehouses
+    - users
+    - document-types
+    - payment-types
+    - cost-centers
+    - fixed-assets
+
+definitions:
+  linked:
+    HttpRequester:
+      request_body:
+        type: RequestBodyJsonObject
+        value:
+          username: "{{ config['username'] }}"
+          access_key: "{{ config['access_key'] }}"
+      authenticator:
+        type: NoAuth
+      error_handler:
+        type: CompositeErrorHandler
+        error_handlers:
+          - type: DefaultErrorHandler
+            max_retries: 10
+            response_filters:
+              - type: HttpResponseFilter
+                action: RETRY
+                http_codes:
+                  - 429
+                  - 500
+                  - 502
+                  - 503
+                  - 504
+            backoff_strategies:
+              - type: ExponentialBackoffStrategy
+                factor: 3
+                max_wait_seconds: 60
+                min_wait_seconds: 5
+      request_headers:
+        Partner-Id: "{{ config.get('partner_id', 'MiAplicacionSiigo') }}"
+        Content-Type: application/json
+    SimpleRetriever:
+      paginator:
+        type: DefaultPaginator
+        page_size_option:
+          type: RequestOption
+          field_name: page_size
+          inject_into: request_parameter
+        page_token_option:
+          type: RequestOption
+          field_name: page
+          inject_into: request_parameter
+        pagination_strategy:
+          type: PageIncrement
+          page_size: 100
+          start_from_page: 1
+
+streams:
+  - type: DeclarativeStream
+    name: invoices
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        url: https://api.siigo.com/v1/invoices
+        http_method: GET
+        authenticator:
+          type: SessionTokenAuthenticator
+          login_requester:
+            type: HttpRequester
+            url: https://api.siigo.com/auth
+            http_method: POST
+            request_body:
+              $ref: "#/definitions/linked/HttpRequester/request_body"
+            authenticator:
+              $ref: "#/definitions/linked/HttpRequester/authenticator"
+            request_headers:
+              $ref: "#/definitions/linked/HttpRequester/request_headers"
+          session_token_path:
+            - access_token
+          expiration_duration: PT24H
+          request_authentication:
+            type: Bearer
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        request_headers:
+          $ref: "#/definitions/linked/HttpRequester/request_headers"
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path:
+            - results
+    primary_key: id
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        required:
+          - id
+          - metadata_created
+        properties:
+          metadata:
+            type:
+              - object
+              - "null"
+            properties:
+              created:
+                type:
+                  - string
+                  - "null"
+              last_updated:
+                type:
+                  - string
+                  - "null"
+          id:
+            type: string
+          date:
+            type:
+              - string
+              - "null"
+          mail:
+            type:
+              - object
+              - "null"
+            properties:
+              status:
+                type:
+                  - string
+                  - "null"
+              observations:
+                type:
+                  - string
+                  - "null"
+          name:
+            type:
+              - string
+              - "null"
+          items:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                description:
+                  type:
+                    - string
+                    - "null"
+                id:
+                  type:
+                    - string
+                    - "null"
+                code:
+                  type:
+                    - string
+                    - "null"
+                price:
+                  type:
+                    - number
+                    - "null"
+                taxes:
+                  type:
+                    - array
+                    - "null"
+                  items:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      type:
+                        type:
+                          - string
+                          - "null"
+                      id:
+                        type:
+                          - number
+                          - "null"
+                      name:
+                        type:
+                          - string
+                          - "null"
+                      value:
+                        type:
+                          - number
+                          - "null"
+                      percentage:
+                        type:
+                          - number
+                          - "null"
+                total:
+                  type:
+                    - number
+                    - "null"
+                discount:
+                  type:
+                    - object
+                    - "null"
+                  properties:
+                    value:
+                      type:
+                        - number
+                        - "null"
+                    percentage:
+                      type:
+                        - number
+                        - "null"
+                quantity:
+                  type:
+                    - number
+                    - "null"
+          stamp:
+            type:
+              - object
+              - "null"
+            properties:
+              cufe:
+                type:
+                  - string
+                  - "null"
+              errors:
+                type:
+                  - string
+                  - "null"
+              status:
+                type:
+                  - string
+                  - "null"
+              observations:
+                type:
+                  - string
+                  - "null"
+          total:
+            type:
+              - number
+              - "null"
+          number:
+            type:
+              - number
+              - "null"
+          prefix:
+            type:
+              - string
+              - "null"
+          seller:
+            type:
+              - number
+              - "null"
+          balance:
+            type:
+              - number
+              - "null"
+          annulled:
+            type:
+              - boolean
+              - "null"
+          customer:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - string
+                  - "null"
+              branch_office:
+                type:
+                  - number
+                  - "null"
+              identification:
+                type:
+                  - string
+                  - "null"
+          document:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - number
+                  - "null"
+          payments:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                id:
+                  type:
+                    - number
+                    - "null"
+                name:
+                  type:
+                    - string
+                    - "null"
+                value:
+                  type:
+                    - number
+                    - "null"
+                due_date:
+                  type:
+                    - string
+                    - "null"
+          public_url:
+            type:
+              - string
+              - "null"
+          cost_center:
+            type:
+              - number
+              - "null"
+          observations:
+            type:
+              - string
+              - "null"
+          global_charges:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                id:
+                  type:
+                    - number
+                    - "null"
+                name:
+                  type:
+                    - string
+                    - "null"
+                value:
+                  type:
+                    - number
+                    - "null"
+                percentage:
+                  type:
+                    - number
+                    - "null"
+          metadata_created:
+            type: string
+        additionalProperties: true
+    transformations:
+      - type: AddFields
+        fields:
+          - type: AddedFieldDefinition
+            path:
+              - metadata_created
+            value: "{{ record['metadata']['created'] }}"
+    incremental_sync:
+      type: DatetimeBasedCursor
+      cursor_field: metadata_created
+      start_datetime:
+        type: MinMaxDatetime
+        datetime: "{{ config.get('date_start', '2025-01-01T00:00:00Z') }}"
+        datetime_format: "%Y-%m-%dT%H:%M:%SZ"
+      datetime_format: "%Y-%m-%dT%H:%M:%SZ"
+      start_time_option:
+        type: RequestOption
+        field_name: created_start
+        inject_into: request_parameter
+      is_compared_strictly: false
+      cursor_datetime_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S"
+  - type: DeclarativeStream
+    name: invoices_updated
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        url: https://api.siigo.com/v1/invoices
+        http_method: GET
+        authenticator:
+          type: SessionTokenAuthenticator
+          login_requester:
+            type: HttpRequester
+            url: https://api.siigo.com/auth
+            http_method: POST
+            request_body:
+              $ref: "#/definitions/linked/HttpRequester/request_body"
+            authenticator:
+              $ref: "#/definitions/linked/HttpRequester/authenticator"
+            request_headers:
+              $ref: "#/definitions/linked/HttpRequester/request_headers"
+          session_token_path:
+            - access_token
+          expiration_duration: PT24H
+          request_authentication:
+            type: Bearer
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        request_headers:
+          $ref: "#/definitions/linked/HttpRequester/request_headers"
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path:
+            - results
+    primary_key: id
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        required:
+          - id
+          - metadata_last_updated
+        properties:
+          metadata:
+            type:
+              - object
+              - "null"
+            properties:
+              created:
+                type:
+                  - string
+                  - "null"
+              last_updated:
+                type:
+                  - string
+                  - "null"
+          id:
+            type: string
+          date:
+            type:
+              - string
+              - "null"
+          mail:
+            type:
+              - object
+              - "null"
+            properties:
+              status:
+                type:
+                  - string
+                  - "null"
+              observations:
+                type:
+                  - string
+                  - "null"
+          name:
+            type:
+              - string
+              - "null"
+          items:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                description:
+                  type:
+                    - string
+                    - "null"
+                id:
+                  type:
+                    - string
+                    - "null"
+                code:
+                  type:
+                    - string
+                    - "null"
+                price:
+                  type:
+                    - number
+                    - "null"
+                taxes:
+                  type:
+                    - array
+                    - "null"
+                  items:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      type:
+                        type:
+                          - string
+                          - "null"
+                      id:
+                        type:
+                          - number
+                          - "null"
+                      name:
+                        type:
+                          - string
+                          - "null"
+                      value:
+                        type:
+                          - number
+                          - "null"
+                      percentage:
+                        type:
+                          - number
+                          - "null"
+                total:
+                  type:
+                    - number
+                    - "null"
+                discount:
+                  type:
+                    - object
+                    - "null"
+                  properties:
+                    value:
+                      type:
+                        - number
+                        - "null"
+                    percentage:
+                      type:
+                        - number
+                        - "null"
+                quantity:
+                  type:
+                    - number
+                    - "null"
+          stamp:
+            type:
+              - object
+              - "null"
+            properties:
+              cufe:
+                type:
+                  - string
+                  - "null"
+              errors:
+                type:
+                  - string
+                  - "null"
+              status:
+                type:
+                  - string
+                  - "null"
+              observations:
+                type:
+                  - string
+                  - "null"
+          total:
+            type:
+              - number
+              - "null"
+          number:
+            type:
+              - number
+              - "null"
+          prefix:
+            type:
+              - string
+              - "null"
+          seller:
+            type:
+              - number
+              - "null"
+          balance:
+            type:
+              - number
+              - "null"
+          annulled:
+            type:
+              - boolean
+              - "null"
+          customer:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - string
+                  - "null"
+              branch_office:
+                type:
+                  - number
+                  - "null"
+              identification:
+                type:
+                  - string
+                  - "null"
+          document:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - number
+                  - "null"
+          payments:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                id:
+                  type:
+                    - number
+                    - "null"
+                name:
+                  type:
+                    - string
+                    - "null"
+                value:
+                  type:
+                    - number
+                    - "null"
+                due_date:
+                  type:
+                    - string
+                    - "null"
+          public_url:
+            type:
+              - string
+              - "null"
+          cost_center:
+            type:
+              - number
+              - "null"
+          observations:
+            type:
+              - string
+              - "null"
+          global_charges:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                id:
+                  type:
+                    - number
+                    - "null"
+                name:
+                  type:
+                    - string
+                    - "null"
+                value:
+                  type:
+                    - number
+                    - "null"
+                percentage:
+                  type:
+                    - number
+                    - "null"
+          metadata_last_updated:
+            type: string
+        additionalProperties: true
+    transformations:
+      - type: AddFields
+        fields:
+          - type: AddedFieldDefinition
+            path:
+              - metadata_last_updated
+            value: "{{ record['metadata']['last_updated'] }}"
+    incremental_sync:
+      type: DatetimeBasedCursor
+      cursor_field: metadata_last_updated
+      start_datetime:
+        type: MinMaxDatetime
+        datetime: "{{ config.get('date_start', '2025-01-01T00:00:00Z') }}"
+        datetime_format: "%Y-%m-%dT%H:%M:%SZ"
+      datetime_format: "%Y-%m-%dT%H:%M:%SZ"
+      start_time_option:
+        type: RequestOption
+        field_name: updated_start
+        inject_into: request_parameter
+      is_compared_strictly: false
+      cursor_datetime_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S"
+  - type: DeclarativeStream
+    name: customers
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        url: https://api.siigo.com/v1/customers
+        http_method: GET
+        authenticator:
+          type: SessionTokenAuthenticator
+          login_requester:
+            type: HttpRequester
+            url: https://api.siigo.com/auth
+            http_method: POST
+            request_body:
+              $ref: "#/definitions/linked/HttpRequester/request_body"
+            authenticator:
+              $ref: "#/definitions/linked/HttpRequester/authenticator"
+            request_headers:
+              $ref: "#/definitions/linked/HttpRequester/request_headers"
+          session_token_path:
+            - access_token
+          expiration_duration: PT24H
+          request_authentication:
+            type: Bearer
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        request_headers:
+          $ref: "#/definitions/linked/HttpRequester/request_headers"
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path:
+            - results
+    primary_key: id
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        required:
+          - id
+          - metadata_created
+        properties:
+          type:
+            type:
+              - string
+              - "null"
+          metadata:
+            type:
+              - object
+              - "null"
+            properties:
+              created:
+                type:
+                  - string
+                  - "null"
+              last_updated:
+                type:
+                  - string
+                  - "null"
+          id:
+            type: string
+          name:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - string
+                - "null"
+          active:
+            type:
+              - boolean
+              - "null"
+          phones:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                number:
+                  type:
+                    - string
+                    - "null"
+                extension:
+                  type:
+                    - string
+                    - "null"
+                indicative:
+                  type:
+                    - string
+                    - "null"
+          address:
+            type:
+              - object
+              - "null"
+            properties:
+              city:
+                type:
+                  - object
+                  - "null"
+                properties:
+                  city_code:
+                    type:
+                      - string
+                      - "null"
+                  city_name:
+                    type:
+                      - string
+                      - "null"
+                  state_code:
+                    type:
+                      - string
+                      - "null"
+                  state_name:
+                    type:
+                      - string
+                      - "null"
+                  country_code:
+                    type:
+                      - string
+                      - "null"
+                  country_name:
+                    type:
+                      - string
+                      - "null"
+              address:
+                type:
+                  - string
+                  - "null"
+              postal_code:
+                type:
+                  - string
+                  - "null"
+          id_type:
+            type:
+              - object
+              - "null"
+            properties:
+              code:
+                type:
+                  - string
+                  - "null"
+              name:
+                type:
+                  - string
+                  - "null"
+          contacts:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                email:
+                  type:
+                    - string
+                    - "null"
+                phone:
+                  type:
+                    - object
+                    - "null"
+                  properties:
+                    number:
+                      type:
+                        - string
+                        - "null"
+                    indicative:
+                      type:
+                        - string
+                        - "null"
+                last_name:
+                  type:
+                    - string
+                    - "null"
+                first_name:
+                  type:
+                    - string
+                    - "null"
+          check_digit:
+            type:
+              - string
+              - "null"
+          person_type:
+            type:
+              - string
+              - "null"
+          branch_office:
+            type:
+              - number
+              - "null"
+          identification:
+            type:
+              - string
+              - "null"
+          commercial_name:
+            type:
+              - string
+              - "null"
+          vat_responsible:
+            type:
+              - boolean
+              - "null"
+          metadata_created:
+            type: string
+          fiscal_responsibilities:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                code:
+                  type:
+                    - string
+                    - "null"
+                name:
+                  type:
+                    - string
+                    - "null"
+        additionalProperties: true
+    transformations:
+      - type: AddFields
+        fields:
+          - type: AddedFieldDefinition
+            path:
+              - metadata_created
+            value: "{{ record['metadata']['created'] }}"
+    incremental_sync:
+      type: DatetimeBasedCursor
+      cursor_field: metadata_created
+      start_datetime:
+        type: MinMaxDatetime
+        datetime: "{{ config.get('date_start', '2025-01-01T00:00:00Z') }}"
+        datetime_format: "%Y-%m-%dT%H:%M:%SZ"
+      datetime_format: "%Y-%m-%dT%H:%M:%SZ"
+      start_time_option:
+        type: RequestOption
+        field_name: created_start
+        inject_into: request_parameter
+      is_compared_strictly: false
+      cursor_datetime_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S"
+  - type: DeclarativeStream
+    name: customers_updated
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        url: https://api.siigo.com/v1/customers
+        http_method: GET
+        authenticator:
+          type: SessionTokenAuthenticator
+          login_requester:
+            type: HttpRequester
+            url: https://api.siigo.com/auth
+            http_method: POST
+            request_body:
+              $ref: "#/definitions/linked/HttpRequester/request_body"
+            authenticator:
+              $ref: "#/definitions/linked/HttpRequester/authenticator"
+            request_headers:
+              $ref: "#/definitions/linked/HttpRequester/request_headers"
+          session_token_path:
+            - access_token
+          expiration_duration: PT24H
+          request_authentication:
+            type: Bearer
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        request_headers:
+          $ref: "#/definitions/linked/HttpRequester/request_headers"
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path:
+            - results
+    primary_key: id
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        required:
+          - id
+          - metadata_last_updated
+        properties:
+          type:
+            type:
+              - string
+              - "null"
+          metadata:
+            type:
+              - object
+              - "null"
+            properties:
+              created:
+                type:
+                  - string
+                  - "null"
+              last_updated:
+                type:
+                  - string
+                  - "null"
+          id:
+            type: string
+          name:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - string
+                - "null"
+          active:
+            type:
+              - boolean
+              - "null"
+          phones:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                number:
+                  type:
+                    - string
+                    - "null"
+                extension:
+                  type:
+                    - string
+                    - "null"
+                indicative:
+                  type:
+                    - string
+                    - "null"
+          address:
+            type:
+              - object
+              - "null"
+            properties:
+              city:
+                type:
+                  - object
+                  - "null"
+                properties:
+                  city_code:
+                    type:
+                      - string
+                      - "null"
+                  city_name:
+                    type:
+                      - string
+                      - "null"
+                  state_code:
+                    type:
+                      - string
+                      - "null"
+                  state_name:
+                    type:
+                      - string
+                      - "null"
+                  country_code:
+                    type:
+                      - string
+                      - "null"
+                  country_name:
+                    type:
+                      - string
+                      - "null"
+              address:
+                type:
+                  - string
+                  - "null"
+              postal_code:
+                type:
+                  - string
+                  - "null"
+          id_type:
+            type:
+              - object
+              - "null"
+            properties:
+              code:
+                type:
+                  - string
+                  - "null"
+              name:
+                type:
+                  - string
+                  - "null"
+          contacts:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                email:
+                  type:
+                    - string
+                    - "null"
+                phone:
+                  type:
+                    - object
+                    - "null"
+                  properties:
+                    number:
+                      type:
+                        - string
+                        - "null"
+                    indicative:
+                      type:
+                        - string
+                        - "null"
+                last_name:
+                  type:
+                    - string
+                    - "null"
+                first_name:
+                  type:
+                    - string
+                    - "null"
+          check_digit:
+            type:
+              - string
+              - "null"
+          person_type:
+            type:
+              - string
+              - "null"
+          branch_office:
+            type:
+              - number
+              - "null"
+          identification:
+            type:
+              - string
+              - "null"
+          commercial_name:
+            type:
+              - string
+              - "null"
+          vat_responsible:
+            type:
+              - boolean
+              - "null"
+          metadata_last_updated:
+            type: string
+          fiscal_responsibilities:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                code:
+                  type:
+                    - string
+                    - "null"
+                name:
+                  type:
+                    - string
+                    - "null"
+        additionalProperties: true
+    transformations:
+      - type: AddFields
+        fields:
+          - type: AddedFieldDefinition
+            path:
+              - metadata_last_updated
+            value: "{{ record['metadata']['last_updated'] }}"
+    incremental_sync:
+      type: DatetimeBasedCursor
+      cursor_field: metadata_last_updated
+      start_datetime:
+        type: MinMaxDatetime
+        datetime: "{{ config.get('date_start', '2025-01-01T00:00:00Z') }}"
+        datetime_format: "%Y-%m-%dT%H:%M:%SZ"
+      datetime_format: "%Y-%m-%dT%H:%M:%SZ"
+      start_time_option:
+        type: RequestOption
+        field_name: updated_start
+        inject_into: request_parameter
+      is_compared_strictly: false
+      cursor_datetime_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S"
+  - type: DeclarativeStream
+    name: quotations
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        url: https://api.siigo.com/v1/quotations
+        http_method: GET
+        authenticator:
+          type: SessionTokenAuthenticator
+          login_requester:
+            type: HttpRequester
+            url: https://api.siigo.com/auth
+            http_method: POST
+            request_body:
+              $ref: "#/definitions/linked/HttpRequester/request_body"
+            authenticator:
+              $ref: "#/definitions/linked/HttpRequester/authenticator"
+            request_headers:
+              $ref: "#/definitions/linked/HttpRequester/request_headers"
+          session_token_path:
+            - access_token
+          expiration_duration: PT24H
+          request_authentication:
+            type: Bearer
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        request_headers:
+          $ref: "#/definitions/linked/HttpRequester/request_headers"
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path:
+            - results
+    primary_key: id
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        required:
+          - id
+          - metadata_created
+        properties:
+          metadata:
+            type:
+              - object
+              - "null"
+            properties:
+              created:
+                type:
+                  - string
+                  - "null"
+              last_updated:
+                type:
+                  - string
+                  - "null"
+          id:
+            type: string
+          date:
+            type:
+              - string
+              - "null"
+          items:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                description:
+                  type:
+                    - string
+                    - "null"
+                id:
+                  type:
+                    - string
+                    - "null"
+                code:
+                  type:
+                    - string
+                    - "null"
+                price:
+                  type:
+                    - number
+                    - "null"
+                taxes:
+                  type:
+                    - array
+                    - "null"
+                  items:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      type:
+                        type:
+                          - string
+                          - "null"
+                      id:
+                        type:
+                          - number
+                          - "null"
+                      name:
+                        type:
+                          - string
+                          - "null"
+                      value:
+                        type:
+                          - number
+                          - "null"
+                      percentage:
+                        type:
+                          - number
+                          - "null"
+                total:
+                  type:
+                    - number
+                    - "null"
+                discount:
+                  type:
+                    - object
+                    - "null"
+                  properties:
+                    value:
+                      type:
+                        - number
+                        - "null"
+                    percentage:
+                      type:
+                        - number
+                        - "null"
+                quantity:
+                  type:
+                    - number
+                    - "null"
+          total:
+            type:
+              - number
+              - "null"
+          number:
+            type:
+              - number
+              - "null"
+          prefix:
+            type:
+              - string
+              - "null"
+          seller:
+            type:
+              - number
+              - "null"
+          status:
+            type:
+              - string
+              - "null"
+          customer:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - string
+                  - "null"
+              identification:
+                type:
+                  - string
+                  - "null"
+          due_date:
+            type:
+              - string
+              - "null"
+          observations:
+            type:
+              - string
+              - "null"
+          metadata_created:
+            type: string
+        additionalProperties: true
+    transformations:
+      - type: AddFields
+        fields:
+          - type: AddedFieldDefinition
+            path:
+              - metadata_created
+            value: "{{ record['metadata']['created'] }}"
+    incremental_sync:
+      type: DatetimeBasedCursor
+      cursor_field: metadata_created
+      start_datetime:
+        type: MinMaxDatetime
+        datetime: "{{ config.get('date_start', '2025-01-01T00:00:00Z') }}"
+        datetime_format: "%Y-%m-%dT%H:%M:%SZ"
+      datetime_format: "%Y-%m-%dT%H:%M:%SZ"
+      start_time_option:
+        type: RequestOption
+        field_name: created_start
+        inject_into: request_parameter
+      is_compared_strictly: false
+      cursor_datetime_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S"
+  - type: DeclarativeStream
+    name: products
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        url: https://api.siigo.com/v1/products
+        http_method: GET
+        authenticator:
+          type: SessionTokenAuthenticator
+          login_requester:
+            type: HttpRequester
+            url: https://api.siigo.com/auth
+            http_method: POST
+            request_body:
+              $ref: "#/definitions/linked/HttpRequester/request_body"
+            authenticator:
+              $ref: "#/definitions/linked/HttpRequester/authenticator"
+            request_headers:
+              $ref: "#/definitions/linked/HttpRequester/request_headers"
+          session_token_path:
+            - access_token
+          expiration_duration: PT24H
+          request_authentication:
+            type: Bearer
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        request_headers:
+          $ref: "#/definitions/linked/HttpRequester/request_headers"
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path:
+            - results
+    primary_key: id
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        required:
+          - id
+          - metadata_created
+        properties:
+          type:
+            type:
+              - string
+              - "null"
+          description:
+            type:
+              - string
+              - "null"
+          metadata:
+            type:
+              - object
+              - "null"
+            properties:
+              created:
+                type:
+                  - string
+                  - "null"
+              last_updated:
+                type:
+                  - string
+                  - "null"
+          id:
+            type: string
+          code:
+            type:
+              - string
+              - "null"
+          cost:
+            type:
+              - number
+              - "null"
+          name:
+            type:
+              - string
+              - "null"
+          unit:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - number
+                  - "null"
+              name:
+                type:
+                  - string
+                  - "null"
+          price:
+            type:
+              - number
+              - "null"
+          taxes:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                id:
+                  type:
+                    - number
+                    - "null"
+                name:
+                  type:
+                    - string
+                    - "null"
+                value:
+                  type:
+                    - number
+                    - "null"
+                percentage:
+                  type:
+                    - number
+                    - "null"
+          status:
+            type:
+              - string
+              - "null"
+          barcode:
+            type:
+              - string
+              - "null"
+          category:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - number
+                  - "null"
+              name:
+                type:
+                  - string
+                  - "null"
+          warehouse:
+            type:
+              - object
+              - "null"
+            properties:
+              quantity:
+                type:
+                  - number
+                  - "null"
+              available:
+                type:
+                  - number
+                  - "null"
+              location_id:
+                type:
+                  - number
+                  - "null"
+          metadata_created:
+            type: string
+          internal_reference:
+            type:
+              - string
+              - "null"
+        additionalProperties: true
+    transformations:
+      - type: AddFields
+        fields:
+          - type: AddedFieldDefinition
+            path:
+              - metadata_created
+            value: "{{ record['metadata']['created'] }}"
+    incremental_sync:
+      type: DatetimeBasedCursor
+      cursor_field: metadata_created
+      start_datetime:
+        type: MinMaxDatetime
+        datetime: "{{ config.get('date_start', '2025-01-01T00:00:00Z') }}"
+        datetime_format: "%Y-%m-%dT%H:%M:%SZ"
+      datetime_format: "%Y-%m-%dT%H:%M:%SZ"
+      start_time_option:
+        type: RequestOption
+        field_name: created_start
+        inject_into: request_parameter
+      is_compared_strictly: false
+      cursor_datetime_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S"
+  - type: DeclarativeStream
+    name: products_updated
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        url: https://api.siigo.com/v1/products
+        http_method: GET
+        authenticator:
+          type: SessionTokenAuthenticator
+          login_requester:
+            type: HttpRequester
+            url: https://api.siigo.com/auth
+            http_method: POST
+            request_body:
+              $ref: "#/definitions/linked/HttpRequester/request_body"
+            authenticator:
+              $ref: "#/definitions/linked/HttpRequester/authenticator"
+            request_headers:
+              $ref: "#/definitions/linked/HttpRequester/request_headers"
+          session_token_path:
+            - access_token
+          expiration_duration: PT24H
+          request_authentication:
+            type: Bearer
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        request_headers:
+          $ref: "#/definitions/linked/HttpRequester/request_headers"
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path:
+            - results
+    primary_key: id
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        required:
+          - id
+          - metadata_last_updated
+        properties:
+          type:
+            type:
+              - string
+              - "null"
+          description:
+            type:
+              - string
+              - "null"
+          metadata:
+            type:
+              - object
+              - "null"
+            properties:
+              created:
+                type:
+                  - string
+                  - "null"
+              last_updated:
+                type:
+                  - string
+                  - "null"
+          id:
+            type: string
+          code:
+            type:
+              - string
+              - "null"
+          cost:
+            type:
+              - number
+              - "null"
+          name:
+            type:
+              - string
+              - "null"
+          unit:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - number
+                  - "null"
+              name:
+                type:
+                  - string
+                  - "null"
+          price:
+            type:
+              - number
+              - "null"
+          taxes:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                id:
+                  type:
+                    - number
+                    - "null"
+                name:
+                  type:
+                    - string
+                    - "null"
+                value:
+                  type:
+                    - number
+                    - "null"
+                percentage:
+                  type:
+                    - number
+                    - "null"
+          status:
+            type:
+              - string
+              - "null"
+          barcode:
+            type:
+              - string
+              - "null"
+          category:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - number
+                  - "null"
+              name:
+                type:
+                  - string
+                  - "null"
+          warehouse:
+            type:
+              - object
+              - "null"
+            properties:
+              quantity:
+                type:
+                  - number
+                  - "null"
+              available:
+                type:
+                  - number
+                  - "null"
+              location_id:
+                type:
+                  - number
+                  - "null"
+          internal_reference:
+            type:
+              - string
+              - "null"
+          metadata_last_updated:
+            type: string
+        additionalProperties: true
+    transformations:
+      - type: AddFields
+        fields:
+          - type: AddedFieldDefinition
+            path:
+              - metadata_last_updated
+            value: "{{ record['metadata']['last_updated'] }}"
+    incremental_sync:
+      type: DatetimeBasedCursor
+      cursor_field: metadata_last_updated
+      start_datetime:
+        type: MinMaxDatetime
+        datetime: "{{ config.get('date_start', '2025-01-01T00:00:00Z') }}"
+        datetime_format: "%Y-%m-%dT%H:%M:%SZ"
+      datetime_format: "%Y-%m-%dT%H:%M:%SZ"
+      start_time_option:
+        type: RequestOption
+        field_name: updated_start
+        inject_into: request_parameter
+      is_compared_strictly: false
+      cursor_datetime_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S"
+  - type: DeclarativeStream
+    name: credit-notes
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        url: https://api.siigo.com/v1/credit-notes
+        http_method: GET
+        authenticator:
+          type: SessionTokenAuthenticator
+          login_requester:
+            type: HttpRequester
+            url: https://api.siigo.com/auth
+            http_method: POST
+            request_body:
+              $ref: "#/definitions/linked/HttpRequester/request_body"
+            authenticator:
+              $ref: "#/definitions/linked/HttpRequester/authenticator"
+            request_headers:
+              $ref: "#/definitions/linked/HttpRequester/request_headers"
+          session_token_path:
+            - access_token
+          expiration_duration: PT24H
+          request_authentication:
+            type: Bearer
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        request_headers:
+          $ref: "#/definitions/linked/HttpRequester/request_headers"
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path:
+            - results
+    primary_key: id
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        required:
+          - id
+          - metadata_created
+        properties:
+          metadata:
+            type:
+              - object
+              - "null"
+            properties:
+              created:
+                type:
+                  - string
+                  - "null"
+              last_updated:
+                type:
+                  - string
+                  - "null"
+          id:
+            type: string
+          date:
+            type:
+              - string
+              - "null"
+          mail:
+            type:
+              - object
+              - "null"
+            properties:
+              status:
+                type:
+                  - string
+                  - "null"
+              observations:
+                type:
+                  - string
+                  - "null"
+          name:
+            type:
+              - string
+              - "null"
+          items:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                description:
+                  type:
+                    - string
+                    - "null"
+                id:
+                  type:
+                    - string
+                    - "null"
+                code:
+                  type:
+                    - string
+                    - "null"
+                price:
+                  type:
+                    - number
+                    - "null"
+                taxes:
+                  type:
+                    - array
+                    - "null"
+                  items:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      type:
+                        type:
+                          - string
+                          - "null"
+                      id:
+                        type:
+                          - number
+                          - "null"
+                      name:
+                        type:
+                          - string
+                          - "null"
+                      value:
+                        type:
+                          - number
+                          - "null"
+                      percentage:
+                        type:
+                          - number
+                          - "null"
+                total:
+                  type:
+                    - number
+                    - "null"
+                seller:
+                  type:
+                    - number
+                    - "null"
+                discount:
+                  type:
+                    - object
+                    - "null"
+                  properties:
+                    value:
+                      type:
+                        - number
+                        - "null"
+                    percentage:
+                      type:
+                        - number
+                        - "null"
+                quantity:
+                  type:
+                    - number
+                    - "null"
+          stamp:
+            type:
+              - object
+              - "null"
+            properties:
+              cude:
+                type:
+                  - string
+                  - "null"
+              status:
+                type:
+                  - string
+                  - "null"
+          total:
+            type:
+              - number
+              - "null"
+          number:
+            type:
+              - number
+              - "null"
+          reason:
+            type:
+              - number
+              - "null"
+          seller:
+            type:
+              - number
+              - "null"
+          invoice:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - string
+                  - "null"
+              name:
+                type:
+                  - string
+                  - "null"
+          customer:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - string
+                  - "null"
+              branch_office:
+                type:
+                  - number
+                  - "null"
+              identification:
+                type:
+                  - string
+                  - "null"
+          document:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - number
+                  - "null"
+          payments:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                id:
+                  type:
+                    - number
+                    - "null"
+                name:
+                  type:
+                    - string
+                    - "null"
+                value:
+                  type:
+                    - number
+                    - "null"
+                due_date:
+                  type:
+                    - string
+                    - "null"
+          cost_center:
+            type:
+              - number
+              - "null"
+          invoice_data:
+            type:
+              - object
+              - "null"
+            properties:
+              cufe:
+                type:
+                  - string
+                  - "null"
+              date:
+                type:
+                  - string
+                  - "null"
+              number:
+                type:
+                  - number
+                  - "null"
+              prefix:
+                type:
+                  - string
+                  - "null"
+          observations:
+            type:
+              - string
+              - "null"
+          metadata_created:
+            type: string
+        additionalProperties: true
+    transformations:
+      - type: AddFields
+        fields:
+          - type: AddedFieldDefinition
+            path:
+              - metadata_created
+            value: "{{ record['metadata']['created'] }}"
+    incremental_sync:
+      type: DatetimeBasedCursor
+      cursor_field: metadata_created
+      start_datetime:
+        type: MinMaxDatetime
+        datetime: "{{ config.get('date_start', '2025-01-01T00:00:00Z') }}"
+        datetime_format: "%Y-%m-%dT%H:%M:%SZ"
+      datetime_format: "%Y-%m-%dT%H:%M:%SZ"
+      start_time_option:
+        type: RequestOption
+        field_name: created_start
+        inject_into: request_parameter
+      is_compared_strictly: false
+      cursor_datetime_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S"
+  - type: DeclarativeStream
+    name: credit-notes_updated
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        url: https://api.siigo.com/v1/credit-notes
+        http_method: GET
+        authenticator:
+          type: SessionTokenAuthenticator
+          login_requester:
+            type: HttpRequester
+            url: https://api.siigo.com/auth
+            http_method: POST
+            request_body:
+              $ref: "#/definitions/linked/HttpRequester/request_body"
+            authenticator:
+              $ref: "#/definitions/linked/HttpRequester/authenticator"
+            request_headers:
+              $ref: "#/definitions/linked/HttpRequester/request_headers"
+          session_token_path:
+            - access_token
+          expiration_duration: PT24H
+          request_authentication:
+            type: Bearer
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        request_headers:
+          $ref: "#/definitions/linked/HttpRequester/request_headers"
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path:
+            - results
+    primary_key: id
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        required:
+          - id
+          - metadata_last_updated
+        properties:
+          metadata:
+            type:
+              - object
+              - "null"
+            properties:
+              created:
+                type:
+                  - string
+                  - "null"
+              last_updated:
+                type:
+                  - string
+                  - "null"
+          id:
+            type: string
+          date:
+            type:
+              - string
+              - "null"
+          mail:
+            type:
+              - object
+              - "null"
+            properties:
+              status:
+                type:
+                  - string
+                  - "null"
+              observations:
+                type:
+                  - string
+                  - "null"
+          name:
+            type:
+              - string
+              - "null"
+          items:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                description:
+                  type:
+                    - string
+                    - "null"
+                id:
+                  type:
+                    - string
+                    - "null"
+                code:
+                  type:
+                    - string
+                    - "null"
+                price:
+                  type:
+                    - number
+                    - "null"
+                taxes:
+                  type:
+                    - array
+                    - "null"
+                  items:
+                    type:
+                      - object
+                      - "null"
+                    properties:
+                      type:
+                        type:
+                          - string
+                          - "null"
+                      id:
+                        type:
+                          - number
+                          - "null"
+                      name:
+                        type:
+                          - string
+                          - "null"
+                      value:
+                        type:
+                          - number
+                          - "null"
+                      percentage:
+                        type:
+                          - number
+                          - "null"
+                total:
+                  type:
+                    - number
+                    - "null"
+                seller:
+                  type:
+                    - number
+                    - "null"
+                discount:
+                  type:
+                    - object
+                    - "null"
+                  properties:
+                    value:
+                      type:
+                        - number
+                        - "null"
+                    percentage:
+                      type:
+                        - number
+                        - "null"
+                quantity:
+                  type:
+                    - number
+                    - "null"
+          stamp:
+            type:
+              - object
+              - "null"
+            properties:
+              cude:
+                type:
+                  - string
+                  - "null"
+              status:
+                type:
+                  - string
+                  - "null"
+          total:
+            type:
+              - number
+              - "null"
+          number:
+            type:
+              - number
+              - "null"
+          reason:
+            type:
+              - number
+              - "null"
+          seller:
+            type:
+              - number
+              - "null"
+          invoice:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - string
+                  - "null"
+              name:
+                type:
+                  - string
+                  - "null"
+          currency:
+            type:
+              - object
+              - "null"
+            properties:
+              code:
+                type:
+                  - string
+                  - "null"
+              exchange_rate:
+                type:
+                  - number
+                  - "null"
+          customer:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - string
+                  - "null"
+              branch_office:
+                type:
+                  - number
+                  - "null"
+              identification:
+                type:
+                  - string
+                  - "null"
+          document:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - number
+                  - "null"
+          payments:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                id:
+                  type:
+                    - number
+                    - "null"
+                name:
+                  type:
+                    - string
+                    - "null"
+                value:
+                  type:
+                    - number
+                    - "null"
+                due_date:
+                  type:
+                    - string
+                    - "null"
+          cost_center:
+            type:
+              - number
+              - "null"
+          invoice_data:
+            type:
+              - object
+              - "null"
+            properties:
+              cufe:
+                type:
+                  - string
+                  - "null"
+              date:
+                type:
+                  - string
+                  - "null"
+              number:
+                type:
+                  - number
+                  - "null"
+              prefix:
+                type:
+                  - string
+                  - "null"
+          observations:
+            type:
+              - string
+              - "null"
+          metadata_last_updated:
+            type: string
+        additionalProperties: true
+    transformations:
+      - type: AddFields
+        fields:
+          - type: AddedFieldDefinition
+            path:
+              - metadata_last_updated
+            value: "{{ record['metadata']['last_updated'] }}"
+    incremental_sync:
+      type: DatetimeBasedCursor
+      cursor_field: metadata_last_updated
+      start_datetime:
+        type: MinMaxDatetime
+        datetime: "{{ config.get('date_start', '2025-01-01T00:00:00Z') }}"
+        datetime_format: "%Y-%m-%dT%H:%M:%SZ"
+      datetime_format: "%Y-%m-%dT%H:%M:%SZ"
+      start_time_option:
+        type: RequestOption
+        field_name: updated_start
+        inject_into: request_parameter
+      is_compared_strictly: false
+      cursor_datetime_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S"
+  - type: DeclarativeStream
+    name: vouchers
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        url: https://api.siigo.com/v1/vouchers
+        http_method: GET
+        authenticator:
+          type: SessionTokenAuthenticator
+          login_requester:
+            type: HttpRequester
+            url: https://api.siigo.com/auth
+            http_method: POST
+            request_body:
+              $ref: "#/definitions/linked/HttpRequester/request_body"
+            authenticator:
+              $ref: "#/definitions/linked/HttpRequester/authenticator"
+            request_headers:
+              $ref: "#/definitions/linked/HttpRequester/request_headers"
+          session_token_path:
+            - access_token
+          expiration_duration: PT24H
+          request_authentication:
+            type: Bearer
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        request_headers:
+          $ref: "#/definitions/linked/HttpRequester/request_headers"
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path:
+            - results
+    primary_key: id
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        required:
+          - id
+          - metadata_created
+        properties:
+          type:
+            type:
+              - string
+              - "null"
+          metadata:
+            type:
+              - object
+              - "null"
+            properties:
+              created:
+                type:
+                  - string
+                  - "null"
+          id:
+            type: string
+          date:
+            type:
+              - string
+              - "null"
+          name:
+            type:
+              - string
+              - "null"
+          items:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                description:
+                  type:
+                    - string
+                    - "null"
+                due:
+                  type:
+                    - object
+                    - "null"
+                  properties:
+                    date:
+                      type:
+                        - string
+                        - "null"
+                    quote:
+                      type:
+                        - number
+                        - "null"
+                    prefix:
+                      type:
+                        - string
+                        - "null"
+                    consecutive:
+                      type:
+                        - number
+                        - "null"
+                tax:
+                  type:
+                    - object
+                    - "null"
+                  properties:
+                    type:
+                      type:
+                        - string
+                        - "null"
+                    id:
+                      type:
+                        - number
+                        - "null"
+                    name:
+                      type:
+                        - string
+                        - "null"
+                    base_value:
+                      type:
+                        - number
+                        - "null"
+                    percentage:
+                      type:
+                        - number
+                        - "null"
+                value:
+                  type:
+                    - number
+                    - "null"
+                account:
+                  type:
+                    - object
+                    - "null"
+                  properties:
+                    code:
+                      type:
+                        - string
+                        - "null"
+                    movement:
+                      type:
+                        - string
+                        - "null"
+          number:
+            type:
+              - number
+              - "null"
+          payment:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - number
+                  - "null"
+              name:
+                type:
+                  - string
+                  - "null"
+              value:
+                type:
+                  - number
+                  - "null"
+          customer:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - string
+                  - "null"
+              branch_office:
+                type:
+                  - number
+                  - "null"
+              identification:
+                type:
+                  - string
+                  - "null"
+          document:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - number
+                  - "null"
+          cost_center:
+            type:
+              - number
+              - "null"
+          observations:
+            type:
+              - string
+              - "null"
+          metadata_created:
+            type: string
+        additionalProperties: true
+    transformations:
+      - type: AddFields
+        fields:
+          - type: AddedFieldDefinition
+            path:
+              - metadata_created
+            value: "{{ record['metadata']['created'] }}"
+    incremental_sync:
+      type: DatetimeBasedCursor
+      cursor_field: metadata_created
+      start_datetime:
+        type: MinMaxDatetime
+        datetime: "{{ config.get('date_start', '2025-01-01T00:00:00Z') }}"
+        datetime_format: "%Y-%m-%dT%H:%M:%SZ"
+      datetime_format: "%Y-%m-%dT%H:%M:%SZ"
+      start_time_option:
+        type: RequestOption
+        field_name: created_start
+        inject_into: request_parameter
+      is_compared_strictly: false
+      cursor_datetime_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S"
+  - type: DeclarativeStream
+    name: vouchers_updated
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        url: https://api.siigo.com/v1/vouchers
+        http_method: GET
+        authenticator:
+          type: SessionTokenAuthenticator
+          login_requester:
+            type: HttpRequester
+            url: https://api.siigo.com/auth
+            http_method: POST
+            request_body:
+              $ref: "#/definitions/linked/HttpRequester/request_body"
+            authenticator:
+              $ref: "#/definitions/linked/HttpRequester/authenticator"
+            request_headers:
+              $ref: "#/definitions/linked/HttpRequester/request_headers"
+          session_token_path:
+            - access_token
+          expiration_duration: PT24H
+          request_authentication:
+            type: Bearer
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        request_headers:
+          $ref: "#/definitions/linked/HttpRequester/request_headers"
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path:
+            - results
+    primary_key: id
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        required:
+          - id
+          - metadata_last_updated
+        properties:
+          type:
+            type:
+              - string
+              - "null"
+          metadata:
+            type:
+              - object
+              - "null"
+            properties:
+              created:
+                type:
+                  - string
+                  - "null"
+              last_updated:
+                type:
+                  - string
+                  - "null"
+          id:
+            type: string
+          date:
+            type:
+              - string
+              - "null"
+          name:
+            type:
+              - string
+              - "null"
+          items:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                description:
+                  type:
+                    - string
+                    - "null"
+                due:
+                  type:
+                    - object
+                    - "null"
+                  properties:
+                    date:
+                      type:
+                        - string
+                        - "null"
+                    quote:
+                      type:
+                        - number
+                        - "null"
+                    prefix:
+                      type:
+                        - string
+                        - "null"
+                    consecutive:
+                      type:
+                        - number
+                        - "null"
+                value:
+                  type:
+                    - number
+                    - "null"
+                account:
+                  type:
+                    - object
+                    - "null"
+                  properties:
+                    code:
+                      type:
+                        - string
+                        - "null"
+                    movement:
+                      type:
+                        - string
+                        - "null"
+          number:
+            type:
+              - number
+              - "null"
+          payment:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - number
+                  - "null"
+              name:
+                type:
+                  - string
+                  - "null"
+              value:
+                type:
+                  - number
+                  - "null"
+          currency:
+            type:
+              - object
+              - "null"
+            properties:
+              code:
+                type:
+                  - string
+                  - "null"
+              exchange_rate:
+                type:
+                  - number
+                  - "null"
+          customer:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - string
+                  - "null"
+              branch_office:
+                type:
+                  - number
+                  - "null"
+              identification:
+                type:
+                  - string
+                  - "null"
+          document:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - number
+                  - "null"
+          cost_center:
+            type:
+              - number
+              - "null"
+          observations:
+            type:
+              - string
+              - "null"
+          metadata_last_updated:
+            type: string
+        additionalProperties: true
+    transformations:
+      - type: AddFields
+        fields:
+          - type: AddedFieldDefinition
+            path:
+              - metadata_last_updated
+            value: "{{ record['metadata']['last_updated'] }}"
+    incremental_sync:
+      type: DatetimeBasedCursor
+      cursor_field: metadata_last_updated
+      start_datetime:
+        type: MinMaxDatetime
+        datetime: "{{ config.get('date_start', '2025-01-01T00:00:00Z') }}"
+        datetime_format: "%Y-%m-%dT%H:%M:%SZ"
+      datetime_format: "%Y-%m-%dT%H:%M:%SZ"
+      start_time_option:
+        type: RequestOption
+        field_name: updated_start
+        inject_into: request_parameter
+      is_compared_strictly: false
+      cursor_datetime_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S"
+  - type: DeclarativeStream
+    name: payment-receipts
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        url: https://api.siigo.com/v1/payment-receipts
+        http_method: GET
+        authenticator:
+          type: SessionTokenAuthenticator
+          login_requester:
+            type: HttpRequester
+            url: https://api.siigo.com/auth
+            http_method: POST
+            request_body:
+              $ref: "#/definitions/linked/HttpRequester/request_body"
+            authenticator:
+              $ref: "#/definitions/linked/HttpRequester/authenticator"
+            request_headers:
+              $ref: "#/definitions/linked/HttpRequester/request_headers"
+          session_token_path:
+            - access_token
+          expiration_duration: PT24H
+          request_authentication:
+            type: Bearer
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        request_headers:
+          $ref: "#/definitions/linked/HttpRequester/request_headers"
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path:
+            - results
+    primary_key: id
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        required:
+          - id
+        properties:
+          type:
+            type:
+              - string
+              - "null"
+          metadata:
+            type:
+              - object
+              - "null"
+            properties:
+              created:
+                type:
+                  - string
+                  - "null"
+          id:
+            type: string
+          date:
+            type:
+              - string
+              - "null"
+          name:
+            type:
+              - string
+              - "null"
+          items:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                description:
+                  type:
+                    - string
+                    - "null"
+                due:
+                  type:
+                    - object
+                    - "null"
+                  properties:
+                    date:
+                      type:
+                        - string
+                        - "null"
+                    quote:
+                      type:
+                        - number
+                        - "null"
+                    prefix:
+                      type:
+                        - string
+                        - "null"
+                    consecutive:
+                      type:
+                        - number
+                        - "null"
+                value:
+                  type:
+                    - number
+                    - "null"
+                detail:
+                  type:
+                    - string
+                    - "null"
+                account:
+                  type:
+                    - object
+                    - "null"
+                  properties:
+                    code:
+                      type:
+                        - string
+                        - "null"
+                    movement:
+                      type:
+                        - string
+                        - "null"
+          number:
+            type:
+              - number
+              - "null"
+          payment:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - number
+                  - "null"
+              name:
+                type:
+                  - string
+                  - "null"
+              value:
+                type:
+                  - number
+                  - "null"
+          document:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - number
+                  - "null"
+          supplier:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - string
+                  - "null"
+              branch_office:
+                type:
+                  - number
+                  - "null"
+              identification:
+                type:
+                  - string
+                  - "null"
+          cost_center:
+            type:
+              - number
+              - "null"
+          observations:
+            type:
+              - string
+              - "null"
+        additionalProperties: true
+    transformations: []
+  - type: DeclarativeStream
+    name: journals
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        url: https://api.siigo.com/v1/journals
+        http_method: GET
+        authenticator:
+          type: SessionTokenAuthenticator
+          login_requester:
+            type: HttpRequester
+            url: https://api.siigo.com/auth
+            http_method: POST
+            request_body:
+              $ref: "#/definitions/linked/HttpRequester/request_body"
+            authenticator:
+              $ref: "#/definitions/linked/HttpRequester/authenticator"
+            request_headers:
+              $ref: "#/definitions/linked/HttpRequester/request_headers"
+          session_token_path:
+            - access_token
+          expiration_duration: PT24H
+          request_authentication:
+            type: Bearer
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        request_headers:
+          $ref: "#/definitions/linked/HttpRequester/request_headers"
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path:
+            - results
+    primary_key: id
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        required:
+          - id
+        properties:
+          metadata:
+            type:
+              - object
+              - "null"
+            properties:
+              created:
+                type:
+                  - string
+                  - "null"
+              last_updated:
+                type:
+                  - string
+                  - "null"
+          id:
+            type: string
+          date:
+            type:
+              - string
+              - "null"
+          name:
+            type:
+              - string
+              - "null"
+          items:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                description:
+                  type:
+                    - string
+                    - "null"
+                due:
+                  type:
+                    - object
+                    - "null"
+                  properties:
+                    date:
+                      type:
+                        - string
+                        - "null"
+                    quote:
+                      type:
+                        - number
+                        - "null"
+                    prefix:
+                      type:
+                        - string
+                        - "null"
+                    consecutive:
+                      type:
+                        - number
+                        - "null"
+                tax:
+                  type:
+                    - object
+                    - "null"
+                  properties:
+                    type:
+                      type:
+                        - string
+                        - "null"
+                    id:
+                      type:
+                        - number
+                        - "null"
+                    name:
+                      type:
+                        - string
+                        - "null"
+                    base_value:
+                      type:
+                        - number
+                        - "null"
+                    percentage:
+                      type:
+                        - number
+                        - "null"
+                value:
+                  type:
+                    - number
+                    - "null"
+                account:
+                  type:
+                    - object
+                    - "null"
+                  properties:
+                    code:
+                      type:
+                        - string
+                        - "null"
+                    movement:
+                      type:
+                        - string
+                        - "null"
+                product:
+                  type:
+                    - object
+                    - "null"
+                  properties:
+                    id:
+                      type:
+                        - string
+                        - "null"
+                    code:
+                      type:
+                        - string
+                        - "null"
+                    name:
+                      type:
+                        - string
+                        - "null"
+                    quantity:
+                      type:
+                        - number
+                        - "null"
+                    warehouse:
+                      type:
+                        - object
+                        - "null"
+                      properties:
+                        id:
+                          type:
+                            - number
+                            - "null"
+                        name:
+                          type:
+                            - string
+                            - "null"
+                customer:
+                  type:
+                    - object
+                    - "null"
+                  properties:
+                    id:
+                      type:
+                        - string
+                        - "null"
+                    branch_office:
+                      type:
+                        - number
+                        - "null"
+                    identification:
+                      type:
+                        - string
+                        - "null"
+                cost_center:
+                  type:
+                    - number
+                    - "null"
+          number:
+            type:
+              - number
+              - "null"
+          document:
+            type:
+              - object
+              - "null"
+            properties:
+              id:
+                type:
+                  - number
+                  - "null"
+          observations:
+            type:
+              - string
+              - "null"
+          metadata_created:
+            type:
+              - string
+              - "null"
+        additionalProperties: true
+    transformations:
+      - type: AddFields
+        fields:
+          - type: AddedFieldDefinition
+            path:
+              - metadata_created
+            value: "{{ record['metadata']['created'] }}"
+  - type: DeclarativeStream
+    name: taxes
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        url: https://api.siigo.com/v1/taxes
+        http_method: GET
+        authenticator:
+          type: SessionTokenAuthenticator
+          login_requester:
+            type: HttpRequester
+            url: https://api.siigo.com/auth
+            http_method: POST
+            request_body:
+              $ref: "#/definitions/linked/HttpRequester/request_body"
+            authenticator:
+              $ref: "#/definitions/linked/HttpRequester/authenticator"
+            request_headers:
+              $ref: "#/definitions/linked/HttpRequester/request_headers"
+          session_token_path:
+            - access_token
+          expiration_duration: PT24H
+          request_authentication:
+            type: Bearer
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        request_headers:
+          $ref: "#/definitions/linked/HttpRequester/request_headers"
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path: []
+    primary_key: id
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        required:
+          - id
+        properties:
+          type:
+            type:
+              - string
+              - "null"
+          id:
+            type: number
+          name:
+            type:
+              - string
+              - "null"
+          active:
+            type:
+              - boolean
+              - "null"
+          percentage:
+            type:
+              - number
+              - "null"
+        additionalProperties: true
+    transformations: []
+  - type: DeclarativeStream
+    name: price-lists
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        url: https://api.siigo.com/v1/price-lists
+        http_method: GET
+        authenticator:
+          type: SessionTokenAuthenticator
+          login_requester:
+            type: HttpRequester
+            url: https://api.siigo.com/auth
+            http_method: POST
+            request_body:
+              $ref: "#/definitions/linked/HttpRequester/request_body"
+            authenticator:
+              $ref: "#/definitions/linked/HttpRequester/authenticator"
+            request_headers:
+              $ref: "#/definitions/linked/HttpRequester/request_headers"
+          session_token_path:
+            - access_token
+          expiration_duration: PT24H
+          request_authentication:
+            type: Bearer
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        request_headers:
+          $ref: "#/definitions/linked/HttpRequester/request_headers"
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path: []
+    primary_key: id
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        required:
+          - id
+        properties:
+          id:
+            type: number
+          name:
+            type:
+              - string
+              - "null"
+          active:
+            type:
+              - boolean
+              - "null"
+          position:
+            type:
+              - number
+              - "null"
+        additionalProperties: true
+    transformations: []
+  - type: DeclarativeStream
+    name: warehouses
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        url: https://api.siigo.com/v1/warehouses
+        http_method: GET
+        authenticator:
+          type: SessionTokenAuthenticator
+          login_requester:
+            type: HttpRequester
+            url: https://api.siigo.com/auth
+            http_method: POST
+            request_body:
+              $ref: "#/definitions/linked/HttpRequester/request_body"
+            authenticator:
+              $ref: "#/definitions/linked/HttpRequester/authenticator"
+            request_headers:
+              $ref: "#/definitions/linked/HttpRequester/request_headers"
+          session_token_path:
+            - access_token
+          expiration_duration: PT24H
+          request_authentication:
+            type: Bearer
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        request_headers:
+          $ref: "#/definitions/linked/HttpRequester/request_headers"
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path: []
+    primary_key: id
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        required:
+          - id
+        properties:
+          id:
+            type: number
+          name:
+            type:
+              - string
+              - "null"
+          active:
+            type:
+              - boolean
+              - "null"
+          has_movements:
+            type:
+              - boolean
+              - "null"
+        additionalProperties: true
+    transformations: []
+  - type: DeclarativeStream
+    name: users
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        url: https://api.siigo.com/v1/users
+        http_method: GET
+        authenticator:
+          type: SessionTokenAuthenticator
+          login_requester:
+            type: HttpRequester
+            url: https://api.siigo.com/auth
+            http_method: POST
+            request_body:
+              $ref: "#/definitions/linked/HttpRequester/request_body"
+            authenticator:
+              $ref: "#/definitions/linked/HttpRequester/authenticator"
+            request_headers:
+              $ref: "#/definitions/linked/HttpRequester/request_headers"
+          session_token_path:
+            - access_token
+          expiration_duration: PT24H
+          request_authentication:
+            type: Bearer
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        request_headers:
+          $ref: "#/definitions/linked/HttpRequester/request_headers"
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path:
+            - results
+    primary_key: id
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        required:
+          - id
+        properties:
+          id:
+            type: number
+          email:
+            type:
+              - string
+              - "null"
+          active:
+            type:
+              - boolean
+              - "null"
+          username:
+            type:
+              - string
+              - "null"
+          last_name:
+            type:
+              - string
+              - "null"
+          first_name:
+            type:
+              - string
+              - "null"
+          identification:
+            type:
+              - string
+              - "null"
+        additionalProperties: true
+    transformations: []
+  - type: DeclarativeStream
+    name: document-types
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        url: https://api.siigo.com/v1/document-types
+        http_method: GET
+        authenticator:
+          type: SessionTokenAuthenticator
+          login_requester:
+            type: HttpRequester
+            url: https://api.siigo.com/auth
+            http_method: POST
+            request_body:
+              $ref: "#/definitions/linked/HttpRequester/request_body"
+            authenticator:
+              $ref: "#/definitions/linked/HttpRequester/authenticator"
+            request_headers:
+              $ref: "#/definitions/linked/HttpRequester/request_headers"
+          session_token_path:
+            - access_token
+          expiration_duration: PT24H
+          request_authentication:
+            type: Bearer
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        request_headers:
+          $ref: "#/definitions/linked/HttpRequester/request_headers"
+        request_parameters:
+          type: FV
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path: []
+    primary_key: id
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        required:
+          - id
+        properties:
+          type:
+            type:
+              - string
+              - "null"
+          description:
+            type:
+              - string
+              - "null"
+          id:
+            type: number
+          code:
+            type:
+              - string
+              - "null"
+          name:
+            type:
+              - string
+              - "null"
+          active:
+            type:
+              - boolean
+              - "null"
+          reteica:
+            type:
+              - boolean
+              - "null"
+          reteiva:
+            type:
+              - boolean
+              - "null"
+          decimals:
+            type:
+              - boolean
+              - "null"
+          consecutive:
+            type:
+              - number
+              - "null"
+          cost_center:
+            type:
+              - boolean
+              - "null"
+          discount_type:
+            type:
+              - string
+              - "null"
+          global_charges:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                id:
+                  type:
+                    - number
+                    - "null"
+                name:
+                  type:
+                    - string
+                    - "null"
+                active:
+                  type:
+                    - boolean
+                    - "null"
+                percentage:
+                  type:
+                    - number
+                    - "null"
+          seller_by_item:
+            type:
+              - boolean
+              - "null"
+          advance_payment:
+            type:
+              - boolean
+              - "null"
+          electronic_type:
+            type:
+              - string
+              - "null"
+          automatic_number:
+            type:
+              - boolean
+              - "null"
+          customer_by_item:
+            type:
+              - boolean
+              - "null"
+          global_discounts:
+            type:
+              - array
+              - "null"
+            items:
+              type:
+                - object
+                - "null"
+              properties:
+                id:
+                  type:
+                    - number
+                    - "null"
+                name:
+                  type:
+                    - string
+                    - "null"
+                active:
+                  type:
+                    - boolean
+                    - "null"
+                percentage:
+                  type:
+                    - number
+                    - "null"
+          self_withholding:
+            type:
+              - boolean
+              - "null"
+          cost_center_default:
+            type:
+              - number
+              - "null"
+          cargo_transportation:
+            type:
+              - boolean
+              - "null"
+          cost_center_mandatory:
+            type:
+              - boolean
+              - "null"
+          self_withholding_limit:
+            type:
+              - number
+              - "null"
+        additionalProperties: true
+    transformations: []
+  - type: DeclarativeStream
+    name: payment-types
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        url: https://api.siigo.com/v1/payment-types
+        http_method: GET
+        authenticator:
+          type: SessionTokenAuthenticator
+          login_requester:
+            type: HttpRequester
+            url: https://api.siigo.com/auth
+            http_method: POST
+            request_body:
+              $ref: "#/definitions/linked/HttpRequester/request_body"
+            authenticator:
+              $ref: "#/definitions/linked/HttpRequester/authenticator"
+            request_headers:
+              $ref: "#/definitions/linked/HttpRequester/request_headers"
+          session_token_path:
+            - access_token
+          expiration_duration: PT24H
+          request_authentication:
+            type: Bearer
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        request_headers:
+          $ref: "#/definitions/linked/HttpRequester/request_headers"
+        request_parameters:
+          document_type: FV
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path: []
+    primary_key: id
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        required:
+          - id
+        properties:
+          type:
+            type:
+              - string
+              - "null"
+          id:
+            type: number
+          name:
+            type:
+              - string
+              - "null"
+          active:
+            type:
+              - boolean
+              - "null"
+          due_date:
+            type:
+              - boolean
+              - "null"
+        additionalProperties: true
+    transformations: []
+  - type: DeclarativeStream
+    name: cost-centers
+    retriever:
+      type: SimpleRetriever
+      requester:
+        type: HttpRequester
+        url: https://api.siigo.com/v1/cost-centers
+        http_method: GET
+        authenticator:
+          type: SessionTokenAuthenticator
+          login_requester:
+            type: HttpRequester
+            url: https://api.siigo.com/auth
+            http_method: POST
+            request_body:
+              $ref: "#/definitions/linked/HttpRequester/request_body"
+            authenticator:
+              $ref: "#/definitions/linked/HttpRequester/authenticator"
+            request_headers:
+              $ref: "#/definitions/linked/HttpRequester/request_headers"
+          session_token_path:
+            - access_token
+          expiration_duration: PT24H
+          request_authentication:
+            type: Bearer
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        request_headers:
+          $ref: "#/definitions/linked/HttpRequester/request_headers"
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path: []
+    primary_key: id
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        required:
+          - id
+        properties:
+          id:
+            type: number
+          code:
+            type:
+              - string
+              - "null"
+          name:
+            type:
+              - string
+              - "null"
+          active:
+            type:
+              - boolean
+              - "null"
+        additionalProperties: true
+    transformations: []
+  - type: DeclarativeStream
+    name: fixed-assets
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        url: https://api.siigo.com/v1/fixed-assets
+        http_method: GET
+        authenticator:
+          type: SessionTokenAuthenticator
+          login_requester:
+            type: HttpRequester
+            url: https://api.siigo.com/auth
+            http_method: POST
+            request_body:
+              $ref: "#/definitions/linked/HttpRequester/request_body"
+            authenticator:
+              $ref: "#/definitions/linked/HttpRequester/authenticator"
+            request_headers:
+              $ref: "#/definitions/linked/HttpRequester/request_headers"
+          session_token_path:
+            - access_token
+          expiration_duration: PT24H
+          request_authentication:
+            type: Bearer
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        request_headers:
+          $ref: "#/definitions/linked/HttpRequester/request_headers"
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path: []
+    primary_key: id
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        required:
+          - id
+        properties:
+          id:
+            type: number
+          name:
+            type:
+              - string
+              - "null"
+          group:
+            type:
+              - string
+              - "null"
+          active:
+            type:
+              - boolean
+              - "null"
+        additionalProperties: true
+    transformations: []
+
+spec:
+  type: Spec
+  documentation_url: https://siigoapi.docs.apiary.io
+  connection_specification:
+    type: object
+    $schema: http://json-schema.org/draft-07/schema#
+    required:
+      - username
+      - access_key
+    properties:
+      username:
+        type: string
+        description: Usuario de acceso a Siigo API
+        order: 0
+        title: Usuario
+      access_key:
+        type: string
+        description: >-
+          Access Key para autenticación en Siigo API. Se obtiene en Siigo Nube >
+          Alianzas > Mi Credencial API
+        order: 1
+        title: Access Key
+        airbyte_secret: true
+      date_start:
+        type: string
+        description: >-
+          Fecha de inicio para filtrar (Formato: YYYY-MM-DDTHH:mm:ssZ). Aplica a
+          Invoices, Customers, Quotations, Products, Credit Notes, Vouchers,
+          Payment Receipts y Journals.
+        order: 3
+        title: Fecha de Inicio (Opcional)
+        format: date-time
+        pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$
+      partner_id:
+        type: string
+        description: Partner ID de tu aplicación
+        order: 2
+        title: Partner ID
+        default: MiAplicacionSiigo
+    additionalProperties: true
+
+metadata:
+  testedStreams:
+    taxes:
+      streamHash: 1acff101e48704c753e82fc290041c95a592fa16
+    users:
+      isStale: false
+      hasRecords: true
+      streamHash: 9dc3af7c2094dcbdae85b17f35597e29eac7cbc2
+      hasResponse: true
+      primaryKeysAreUnique: true
+      primaryKeysArePresent: true
+      responsesAreSuccessful: true
+    invoices:
+      isStale: false
+      hasRecords: true
+      streamHash: 83ed703a88531b6349ce576a66bb2e5f5c20d366
+      hasResponse: true
+      primaryKeysAreUnique: true
+      primaryKeysArePresent: true
+      responsesAreSuccessful: true
+    journals:
+      isStale: false
+      hasRecords: true
+      streamHash: e0a0ca3104024ed1d5290f47a0e48c81834bf0ef
+      hasResponse: true
+      primaryKeysAreUnique: true
+      primaryKeysArePresent: true
+      responsesAreSuccessful: true
+    products:
+      streamHash: 2917129e50af5eef42afd5a7488f9b527fe01fb0
+    vouchers:
+      isStale: false
+      hasRecords: true
+      streamHash: 4c82897a0c305988d3b4cb4860ae660a09840b1f
+      hasResponse: true
+      primaryKeysAreUnique: true
+      primaryKeysArePresent: true
+      responsesAreSuccessful: true
+    customers:
+      isStale: false
+      hasRecords: true
+      streamHash: c30a2342cd6e0633cfd14782a3f05a88112f8ca1
+      hasResponse: true
+      primaryKeysAreUnique: true
+      primaryKeysArePresent: true
+      responsesAreSuccessful: true
+    quotations:
+      isStale: false
+      hasRecords: false
+      streamHash: e14921051574d18cd7181711ba3bde585e8ed8e9
+      hasResponse: true
+      primaryKeysAreUnique: true
+      primaryKeysArePresent: true
+      responsesAreSuccessful: true
+    warehouses:
+      isStale: false
+      hasRecords: true
+      streamHash: 918cd3f9b726b2c683d445802b3e35b87bbc3526
+      hasResponse: true
+      primaryKeysAreUnique: true
+      primaryKeysArePresent: true
+      responsesAreSuccessful: true
+    price-lists:
+      isStale: false
+      hasRecords: true
+      streamHash: 79f65eea70f9b7ba9bf361f007598c05cf550fce
+      hasResponse: true
+      primaryKeysAreUnique: true
+      primaryKeysArePresent: true
+      responsesAreSuccessful: true
+    cost-centers:
+      isStale: false
+      hasRecords: true
+      streamHash: d4352436e84071ea240e38a3aa9e093db2bdb6da
+      hasResponse: true
+      primaryKeysAreUnique: true
+      primaryKeysArePresent: true
+      responsesAreSuccessful: true
+    credit-notes:
+      isStale: false
+      hasRecords: true
+      streamHash: 92259bf91da31e51ebb229de2fe7255a7de8941f
+      hasResponse: true
+      primaryKeysAreUnique: true
+      primaryKeysArePresent: true
+      responsesAreSuccessful: true
+    fixed-assets:
+      isStale: false
+      hasRecords: true
+      streamHash: 1912cd78cbcf8b11e18fb5c7c699022ed48718a1
+      hasResponse: true
+      primaryKeysAreUnique: true
+      primaryKeysArePresent: true
+      responsesAreSuccessful: true
+    payment-types:
+      isStale: false
+      hasRecords: true
+      streamHash: 24f17bece527df519e65267a86c32f3aae6efe97
+      hasResponse: true
+      primaryKeysAreUnique: true
+      primaryKeysArePresent: true
+      responsesAreSuccessful: true
+    document-types:
+      isStale: false
+      hasRecords: true
+      streamHash: 1a4e2f6b0a087cc7371e5ee617882424620dec01
+      hasResponse: true
+      primaryKeysAreUnique: true
+      primaryKeysArePresent: true
+      responsesAreSuccessful: true
+    invoices_updated:
+      isStale: false
+      hasRecords: true
+      streamHash: 3d94cc59ff92ecb4266f52b387baf933ea3ecb98
+      hasResponse: true
+      primaryKeysAreUnique: true
+      primaryKeysArePresent: true
+      responsesAreSuccessful: true
+    payment-receipts:
+      isStale: false
+      hasRecords: true
+      streamHash: 6397d39088ff3ab1acb3dbeb4830d57828cbc895
+      hasResponse: true
+      primaryKeysAreUnique: true
+      primaryKeysArePresent: true
+      responsesAreSuccessful: true
+    products_updated:
+      streamHash: b0b020527603a10dfe14416ba9207f9140906d05
+    vouchers_updated:
+      isStale: false
+      hasRecords: true
+      streamHash: b70bc6229f6ec5aff2be21e941f68b01545b13c7
+      hasResponse: true
+      primaryKeysAreUnique: true
+      primaryKeysArePresent: true
+      responsesAreSuccessful: true
+    customers_updated:
+      streamHash: f9e1ada4d6a8d279a36a0841833a93ce81991a20
+    credit-notes_updated:
+      isStale: false
+      hasRecords: true
+      streamHash: 5edd494a7046a4f753760f0e5e7d66889b6ff6a1
+      hasResponse: true
+      primaryKeysAreUnique: true
+      primaryKeysArePresent: true
+      responsesAreSuccessful: true
+  autoImportSchema:
+    taxes: true
+    users: true
+    invoices: true
+    journals: true
+    products: true
+    vouchers: true
+    customers: true
+    quotations: true
+    warehouses: true
+    price-lists: true
+    cost-centers: true
+    credit-notes: true
+    fixed-assets: true
+    payment-types: true
+    document-types: true
+    payment-receipts: true
+  applied_migrations:
+    - migration: HttpRequesterUrlBaseToUrl
+      to_version: "*"
+      migrated_at: "2025-10-21T17:23:51.917902+00:00"
+      from_version: 7.0.4
+    - migration: HttpRequesterPathToUrl
+      to_version: "*"
+      migrated_at: "2025-10-21T17:23:51.918456+00:00"
+      from_version: 7.0.4
+
+concurrency_level:
+  type: ConcurrencyLevel
+  default_concurrency: 1

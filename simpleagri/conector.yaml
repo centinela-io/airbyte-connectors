@@ -1,0 +1,658 @@
+version: 7.3.6
+
+type: DeclarativeSource
+
+check:
+  type: CheckStream
+  stream_names:
+    - fertilizantes
+
+definitions:
+  linked:
+    HttpRequester:
+      error_handler:
+        type: CompositeErrorHandler
+        error_handlers:
+          - type: DefaultErrorHandler
+            max_retries: 5
+            response_filters:
+              - type: HttpResponseFilter
+                action: RETRY
+                http_codes:
+                  - 429
+                  - 500
+                  - 502
+                  - 503
+                  - 504
+            backoff_strategies:
+              - type: ExponentialBackoffStrategy
+                factor: 2
+                max_wait_seconds: 120
+                min_wait_seconds: 10
+    FertilizantesSchema:
+      type: object
+      $schema: http://json-schema.org/schema#
+      additionalProperties: true
+      properties:
+        id_visita:
+          type:
+            - string
+            - "null"
+        Finca:
+          type:
+            - string
+            - "null"
+        Proveedor:
+          type:
+            - string
+            - "null"
+        NIT Proveedor:
+          type:
+            - string
+            - "null"
+        Contrato:
+          type:
+            - string
+            - "null"
+        detproducto:
+          type:
+            - string
+            - "null"
+        no_fertilizacion:
+          type:
+            - integer
+            - "null"
+        fertilizacion:
+          type:
+            - string
+            - "null"
+        cantidad:
+          type:
+            - string
+            - "null"
+        unidad:
+          type:
+            - string
+            - "null"
+        cod_fertilizante:
+          type:
+            - string
+            - "null"
+        nombre:
+          type:
+            - string
+            - "null"
+        observaciones:
+          type:
+            - string
+            - "null"
+        FechaEnvioDatos:
+          type:
+            - string
+            - "null"
+        FechaVisita:
+          type:
+            - string
+            - "null"
+        asistentetecnico:
+          type:
+            - string
+            - "null"
+    BaseSchema:
+      type: object
+      $schema: http://json-schema.org/schema#
+      additionalProperties: true
+    SimpleRetriever:
+      paginator:
+        type: NoPagination
+
+streams:
+  - type: DeclarativeStream
+    name: fertilizantes
+    primary_key:
+      - id_visita
+      - cod_fertilizante
+      - no_fertilizacion
+    default_cursor_field:
+      - FechaEnvioDatos
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        http_method: GET
+        request_parameters:
+          datasource_id: general_fertilizantes
+          report_type: json
+          parameters: "''"
+          public_token: "{{ config['token_fertilizantes'] }}"
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        url: https://ocatisa.simpleagri.com/start.php
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path:
+            - data
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        additionalProperties: true
+        properties:
+          id_visita:
+            type:
+              - string
+              - "null"
+          Finca:
+            type:
+              - string
+              - "null"
+          Proveedor:
+            type:
+              - string
+              - "null"
+          NIT Proveedor:
+            type:
+              - string
+              - "null"
+          Contrato:
+            type:
+              - string
+              - "null"
+          detproducto:
+            type:
+              - string
+              - "null"
+          no_fertilizacion:
+            type:
+              - integer
+              - "null"
+          fertilizacion:
+            type:
+              - string
+              - "null"
+          cantidad:
+            type:
+              - string
+              - "null"
+          unidad:
+            type:
+              - string
+              - "null"
+          cod_fertilizante:
+            type:
+              - string
+              - "null"
+          nombre:
+            type:
+              - string
+              - "null"
+          observaciones:
+            type:
+              - string
+              - "null"
+          FechaEnvioDatos:
+            type:
+              - string
+              - "null"
+          FechaVisita:
+            type:
+              - string
+              - "null"
+          asistentetecnico:
+            type:
+              - string
+              - "null"
+  - type: DeclarativeStream
+    name: labores
+    primary_key:
+      - IDVisita
+      - Labor
+    default_cursor_field:
+      - FechaEnvio
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        http_method: GET
+        request_parameters:
+          datasource_id: general_labores
+          report_type: json
+          parameters: "''"
+          public_token: "{{ config['token_labores'] }}"
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        url: https://ocatisa.simpleagri.com/start.php
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path:
+            - data
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        additionalProperties: true
+        properties:
+          IDVisita:
+            type:
+              - string
+              - "null"
+          Proveedor:
+            type:
+              - string
+              - "null"
+          Finca:
+            type:
+              - string
+              - "null"
+          Lote:
+            type:
+              - string
+              - "null"
+          Fruta:
+            type:
+              - string
+              - "null"
+          Labor:
+            type:
+              - string
+              - "null"
+          Observaciones:
+            type:
+              - string
+              - "null"
+          FechaCaptura:
+            type:
+              - string
+              - "null"
+          FechaEnvio:
+            type:
+              - string
+              - "null"
+          Agronomo:
+            type:
+              - string
+              - "null"
+  - type: DeclarativeStream
+    name: plagas_enfermedades
+    primary_key:
+      - id_visita
+      - plaga_enfermedad
+    default_cursor_field:
+      - Fecha de Visita
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        http_method: GET
+        request_parameters:
+          datasource_id: general_plagas_enferemedades
+          report_type: json
+          parameters: "''"
+          public_token: "{{ config['token_plagas_enfermedades'] }}"
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        url: https://ocatisa.simpleagri.com/start.php
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path:
+            - data
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        additionalProperties: true
+        properties:
+          id_visita:
+            type:
+              - string
+              - "null"
+          finca:
+            type:
+              - string
+              - "null"
+          variedad:
+            type:
+              - string
+              - "null"
+          lote:
+            type:
+              - string
+              - "null"
+          plaga_enfermedad:
+            type:
+              - string
+              - "null"
+          Fecha de Visita:
+            type:
+              - string
+              - "null"
+          nombre_plaga_enfermedad:
+            type:
+              - string
+              - "null"
+          proveedor:
+            type:
+              - string
+              - "null"
+          departamento:
+            type:
+              - string
+              - "null"
+          año:
+            type:
+              - integer
+              - "null"
+          semana:
+            type:
+              - integer
+              - "null"
+  - type: DeclarativeStream
+    name: agroquimicos
+    # No PK - tiene registros 100% duplicados
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        http_method: GET
+        request_parameters:
+          datasource_id: general_agroquimicos
+          report_type: json
+          parameters: "''"
+          public_token: "{{ config['token_agroquimicos'] }}"
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        url: https://ocatisa.simpleagri.com/start.php
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path:
+            - data
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        additionalProperties: true
+        properties:
+          Identificador de Visita:
+            type:
+              - string
+              - "null"
+          Contrato:
+            type:
+              - string
+              - "null"
+          Finca:
+            type:
+              - string
+              - "null"
+          Código Especie:
+            type:
+              - string
+              - "null"
+          Especie:
+            type:
+              - string
+              - "null"
+          Lote:
+            type:
+              - string
+              - "null"
+          NIT Proveedor:
+            type:
+              - string
+              - "null"
+          Proveedor:
+            type:
+              - string
+              - "null"
+          Fecha de Visita:
+            type:
+              - string
+              - "null"
+          Asistente Técnico:
+            type:
+              - string
+              - "null"
+          Código Agroquímico:
+            type:
+              - string
+              - "null"
+          Agroquímico:
+            type:
+              - string
+              - "null"
+          Dosis:
+            type:
+              - string
+              - "null"
+          Cantidad:
+            type:
+              - string
+              - "null"
+          Unidad:
+            type:
+              - string
+              - "null"
+          Carencia:
+            type:
+              - string
+              - "null"
+          Código Certificado:
+            type:
+              - string
+              - "null"
+  - type: DeclarativeStream
+    name: proyeccion_cosecha
+    primary_key:
+      - visits_header_id
+    default_cursor_field:
+      - Fecha de visita
+    retriever:
+      type: SimpleRetriever
+      paginator:
+        $ref: "#/definitions/linked/SimpleRetriever/paginator"
+      requester:
+        type: HttpRequester
+        http_method: GET
+        request_parameters:
+          datasource_id: general_proyeccion_cosecha
+          report_type: json
+          parameters: "''"
+          public_token: "{{ config['token_proyeccion_cosecha'] }}"
+        error_handler:
+          $ref: "#/definitions/linked/HttpRequester/error_handler"
+        url: https://ocatisa.simpleagri.com/start.php
+      record_selector:
+        type: RecordSelector
+        extractor:
+          type: DpathExtractor
+          field_path:
+            - data
+    schema_loader:
+      type: InlineSchemaLoader
+      schema:
+        type: object
+        $schema: http://json-schema.org/schema#
+        additionalProperties: true
+        properties:
+          visits_header_id:
+            type:
+              - string
+              - "null"
+          CodigoProveedor:
+            type:
+              - string
+              - "null"
+          Proveedor:
+            type:
+              - string
+              - "null"
+          Especie:
+            type:
+              - string
+              - "null"
+          Finca:
+            type:
+              - string
+              - "null"
+          ContratoOdoo:
+            type:
+              - string
+              - "null"
+          NombreLote:
+            type:
+              - string
+              - "null"
+          BotonesFlorales:
+            type:
+              - string
+              - "null"
+          FrutaTresMeses:
+            type:
+              - string
+              - "null"
+          FrutaDosMeses:
+            type:
+              - string
+              - "null"
+          FrutaUnMes:
+            type:
+              - string
+              - "null"
+          FrutaProximaMadurar:
+            type:
+              - string
+              - "null"
+          NumeroPlantasVivas:
+            type:
+              - string
+              - "null"
+          PotencialProductivo:
+            type:
+              - string
+              - "null"
+          Observaciones:
+            type:
+              - string
+              - "null"
+          Fecha de visita:
+            type:
+              - string
+              - "null"
+          Usuario:
+            type:
+              - string
+              - "null"
+
+spec:
+  type: Spec
+  documentation_url: https://docs.simpleagri.com
+  connection_specification:
+    type: object
+    $schema: http://json-schema.org/draft-07/schema#
+    title: SimpleAgri Source Spec
+    required:
+      - token_fertilizantes
+    properties:
+      token_fertilizantes:
+        type: string
+        description: Public token for fertilizantes endpoint
+        title: Token Fertilizantes
+        airbyte_secret: true
+        order: 0
+      token_labores:
+        type: string
+        description: Public token for labores endpoint
+        title: Token Labores
+        airbyte_secret: true
+        order: 1
+      token_plagas_enfermedades:
+        type: string
+        description: Public token for plagas y enfermedades endpoint
+        title: Token Plagas y Enfermedades
+        airbyte_secret: true
+        order: 2
+      token_agroquimicos:
+        type: string
+        description: Public token for agroquimicos endpoint
+        title: Token Agroquimicos
+        airbyte_secret: true
+        order: 3
+      token_proyeccion_cosecha:
+        type: string
+        description: Public token for proyeccion de cosecha endpoint
+        title: Token Proyeccion Cosecha
+        airbyte_secret: true
+        order: 4
+
+metadata:
+  applied_migrations:
+    - from_version: 7.3.6
+      to_version: "*"
+      migration: HttpRequesterUrlBaseToUrl
+      migrated_at: "2025-12-30T03:11:59.725758+00:00"
+    - from_version: 7.3.6
+      to_version: "*"
+      migration: HttpRequesterPathToUrl
+      migrated_at: "2025-12-30T03:11:59.726125+00:00"
+  autoImportSchema: {}
+  testedStreams:
+    fertilizantes:
+      streamHash: 34f92f3d4e3bd870dd951a944218170d6cfcceec
+      isStale: false
+      hasResponse: true
+      responsesAreSuccessful: true
+      hasRecords: true
+      primaryKeysArePresent: true
+      primaryKeysAreUnique: true
+    labores:
+      streamHash: 19379a48adcbd5c224864c67c421ead20c5004c2
+      isStale: false
+      hasResponse: true
+      responsesAreSuccessful: true
+      hasRecords: true
+      primaryKeysArePresent: true
+      primaryKeysAreUnique: true
+    plagas_enfermedades:
+      streamHash: b2390ae632ddf3673df3577e3e4f4ae6aef8512b
+      isStale: false
+      hasResponse: true
+      responsesAreSuccessful: true
+      hasRecords: true
+      primaryKeysArePresent: true
+      primaryKeysAreUnique: true
+    agroquimicos:
+      streamHash: 1b89f17ea8182fdd061a24d2c2a7f35a669dfeb7
+      isStale: false
+      hasResponse: true
+      responsesAreSuccessful: true
+      hasRecords: true
+      primaryKeysArePresent: true
+      primaryKeysAreUnique: true
+    proyeccion_cosecha:
+      streamHash: null
+      isStale: true
+      hasResponse: true
+      responsesAreSuccessful: true
+      hasRecords: true
+      primaryKeysArePresent: true
+      primaryKeysAreUnique: true
